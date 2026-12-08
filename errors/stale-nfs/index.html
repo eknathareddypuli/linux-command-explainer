@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Stale file handle (NFS): causes and fixes | Linux Command Explainer</title>
+<meta name="description" content="The NFS export changed or the server rebooted." />
+<link rel="canonical" href="https://linux-command-explainer.eknathalabs.com/errors/stale-nfs/" />
+<meta property="og:title" content="Stale file handle (NFS): causes and fixes | Linux Command Explainer" />
+<meta property="og:description" content="The NFS export changed or the server rebooted." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://linux-command-explainer.eknathalabs.com/errors/stale-nfs/" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="../../assets/icons/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png" />
+<link rel="manifest" href="../../manifest.webmanifest" />
+<meta name="theme-color" content="#0a0d0f" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://linux-command-explainer.eknathalabs.com/"},{"@type":"ListItem","position":2,"name":"Errors","item":"https://linux-command-explainer.eknathalabs.com/errors/"},{"@type":"ListItem","position":3,"name":"Stale file handle (NFS)","item":"https://linux-command-explainer.eknathalabs.com/errors/stale-nfs/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What causes \"Stale file handle (NFS)\"?","acceptedAnswer":{"@type":"Answer","text":"The NFS export changed or the server rebooted."}},{"@type":"Question","name":"How do I fix \"Stale file handle (NFS)\"?","acceptedAnswer":{"@type":"Answer","text":"sudo umount -f \u003cmountpoint> && sudo mount \u003cmountpoint> — Remount. Caution: Force unmount can lose unsynced data."}}]}</script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../../assets/style.css?v=af0397d1" />
+</head>
+<body>
+<div class="topbar"><a class="brand-link" href="../../"><img src="../../assets/icons/favicon.svg" alt="" width="26" height="26" />Linux Command Explainer</a><nav class="topnav" aria-label="Main"><a href="../../" data-i18n="nav_explain">Explain</a><a href="../../errors/" class="cur" data-i18n="nav_errors">Errors</a><a href="../../compare/" data-i18n="nav_compare">Compare</a><a href="../../guides/" data-i18n="nav_guides">Guides</a><a href="../../play/" data-i18n="nav_play">Spot the danger</a><a href="../../cheatsheet/" data-i18n="nav_cheat">Cheat sheets</a><a href="../../guard/" data-i18n="nav_guard">Shell guard</a></nav><div class="topactions"><button id="paletteBtn" type="button" data-i18n-title="nav_search" title="Search (Ctrl+K)">&#8981; <kbd>Ctrl K</kbd></button><select id="langSel" aria-label="Language"></select><button id="installBtn" type="button" hidden data-i18n="install">Install app</button><button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Toggle light/dark"><span id="togIcon">&#9790;</span> <span id="togLabel">Light</span></button></div></div>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> &rsaquo; <a href="../../errors/">Errors</a> &rsaquo; Stale file handle (NFS)</nav><header><h1 class="headline" style="font-size:clamp(28px,5vw,44px)"><span>Stale file handle (NFS)</span></h1></header><div class="card err-card"><div class="card-title">Stale file handle (NFS) <span class="risk-badge risk-medium" data-i18n="risk_medium">medium risk</span></div><div class="danger-banner danger-medium" role="alert"><span class="danger-ico">&#9888;</span><div><b data-i18n="warn_medium">Caution: this command can change or interrupt things. Read the details below and test first.</b></div></div><p><b data-i18n="err_causes">Likely cause</b>: The NFS export changed or the server rebooted.</p><div class="card-sub" data-i18n="err_check">Check first (read-only)</div><div class="safer-item"><code>mount | grep nfs</code></div><div class="safer-item"><code>showmount -e &lt;server&gt;</code></div><div class="card-sub" data-i18n="err_fix">Possible fixes</div><div class="safer-item"><code>sudo umount -f &lt;mountpoint&gt; &amp;&amp; sudo mount &lt;mountpoint&gt;</code><span class="why">Remount.</span><span class="tok-caution">&#9888; Force unmount can lose unsynced data.</span></div></div><div class="actions"><a class="btn" href="../">Paste your own error &rarr;</a></div><p class="meta-line">Reviewed 2026-12-08.</p><p class="disclaimer" data-i18n="disclaimer">Local rule-based analysis can miss things. Read the command yourself, test on a non-production system and keep a backup.</p>
+</div>
+<footer><div id="i18nNote" hidden></div>Built with &#9829; by <a href="https://eknathalabs.com">EknathaLabs</a> &nbsp;&middot;&nbsp; <a href="../../">Explainer</a> &nbsp;&middot;&nbsp; <a href="../../cmd/">All commands</a> &nbsp;&middot;&nbsp; <a href="../../changelog/">Changelog</a> &nbsp;&middot;&nbsp; <a href="../../guard/">Shell guard</a> &nbsp;&middot;&nbsp; <button class="linkbtn" data-report type="button" data-i18n="report">Report a wrong explanation</button> &nbsp;&middot;&nbsp; <span id="offlineState">Works offline</span></footer>
+<script>(function(){var t=null;try{t=localStorage.getItem('lce-theme')}catch(e){}function a(t){document.body.classList.toggle('light',t==='light');var i=document.getElementById('togIcon'),l=document.getElementById('togLabel');if(i)i.innerHTML=t==='light'?'&#9728;':'&#9790;';if(l)l.textContent=t==='light'?'Dark':'Light'}a(t||'dark');if(location.protocol==='file:')[].forEach.call(document.querySelectorAll('a[href]'),function(a){var h=a.getAttribute('href');if(/\/$/.test(h)&&!/^[a-z]+:/i.test(h))a.setAttribute('href',h+'index.html')});window.toggleTheme=function(){var n=document.body.classList.contains('light')?'dark':'light';a(n);try{localStorage.setItem('lce-theme',n)}catch(e){}}})();</script>
+<script src="../../assets/fx.js?v=af0397d1"></script>
+
+</body>
+</html>
