@@ -16,18 +16,6 @@
   var T = function (k) { return FX.t(k); };
   var RISKS = ['low', 'medium', 'high', 'critical'];
 
-  /* ── theme ── */
-  function applyTheme(t) {
-    document.body.classList.toggle('light', t === 'light');
-    $('togIcon').innerHTML = t === 'light' ? '&#9728;' : '&#9790;';
-    $('togLabel').textContent = t === 'light' ? 'Dark' : 'Light';
-  }
-  window.toggleTheme = function () {
-    var t = document.body.classList.contains('light') ? 'dark' : 'light';
-    applyTheme(t); try { localStorage.setItem('lce-theme', t); } catch (e) {}
-  };
-  try { applyTheme(localStorage.getItem('lce-theme') || 'dark'); } catch (e) { applyTheme('dark'); }
-
   /* ── render helpers ── */
   function riskBadge(r) { return '<span class="risk-badge risk-' + esc(r) + '">' + esc(T('risk_' + r)) + '</span>'; }
   function dangerBanner(r) {

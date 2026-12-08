@@ -15,17 +15,13 @@
 <script type="application/ld+json">{{JSONLD}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Syne:wght@400;600;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="assets/style.css?v={{V}}" />
 <script>window.LCE_BASE="{{BASEPATH}}";</script>
 </head>
-<body>
+<body class="home-page">
 {{NAV}}
-<div class="wrap">
-  <div class="cotd-banner" id="cotdBanner" title="Click to explain this command">
-    <div class="cotd-icon">&#10024;</div>
-    <div class="cotd-body"><div class="cotd-label">Command of the Day</div><div class="cotd-cmd" id="cotdCmd">&nbsp;</div><div class="cotd-summary" id="cotdSummary"></div><div class="cotd-hint">&#8629; Click to explain this command</div></div>
-  </div>
+<div class="wrap home">
   <header>
     <div class="header-top">
       <div class="logo-row"><div class="logo-icon">&#9889;</div><div><div class="brand">EknathaLabs</div><div class="tagline">Built for Everyone</div></div></div>
@@ -35,17 +31,13 @@
         <div class="visitor-row"><span class="visitor-label">Visitors Today</span><span class="visitor-count loading" id="todayCount">&nbsp;</span></div>
       </div>
     </div>
+    <div class="pill">{{COUNT}} commands &middot; works offline &middot; no account</div>
     <h1 class="headline" data-i18n="hero_title">{{HERO}}</h1>
     <p class="sub" data-i18n="hero_sub">{{HEROSUB}}</p>
     <p class="trust" data-i18n="trust">{{TRUST}}</p>
   </header>
 
-  <div class="hero-term" id="heroTerm" data-demos="{{DEMOS}}" aria-hidden="true">
-    <div class="hero-line"><span class="prompt">$</span><span class="hero-cmd"></span><span class="hero-badge risk-badge ghost">…</span></div>
-    <div class="hero-note"></div>
-  </div>
 
-  {{BEFOREAFTER}}
 
   <div class="tabs" role="tablist">
     <button class="tab active" id="tabExplain" role="tab" data-i18n="tab_explain">Explain a command</button>
@@ -90,7 +82,32 @@
 
   <div id="result"></div>
 
-  <div class="features">{{FEATURES}}</div>
+  <div class="section-head"><h2>See it in action</h2></div>
+  <div class="hero-term" id="heroTerm" data-demos="{{DEMOS}}" aria-hidden="true">
+    <div class="hero-line"><span class="prompt">$</span><span class="hero-cmd"></span><span class="hero-badge risk-badge ghost">…</span></div>
+    <div class="hero-note"></div>
+  </div>
+  {{BEFOREAFTER}}
+  <div class="cotd-banner" id="cotdBanner" title="Click to explain this command">
+    <div class="cotd-icon">&#10024;</div>
+    <div class="cotd-body"><div class="cotd-label">Command of the Day</div><div class="cotd-cmd" id="cotdCmd">&nbsp;</div><div class="cotd-summary" id="cotdSummary"></div><div class="cotd-hint">&#8629; Click to explain this command</div></div>
+  </div>
+
+  <div class="stats">{{STATS}}</div>
+
+  <div class="section-head"><h2>More than an explainer</h2></div>
+  <div class="features bento">{{FEATURES}}</div>
+
+  <div class="guard-strip">
+    <div><h2>Stop dangerous commands at the prompt.</h2><p>The shell guard asks for confirmation before anything rated high or critical runs. One file, verify it, then install.</p></div>
+    <code>lce --check "terraform apply -auto-approve"   # exit code 2</code>
+    <a class="btn" href="guard/">Set up the guard &rarr;</a>
+  </div>
+
+  <div class="game-cta">
+    <div><h2>Think you can spot the danger?</h2><p>Ten commands. Safe, caution or danger. Beat the engine.</p></div>
+    <a class="go-btn" href="play/">Play the game</a>
+  </div>
 
   <nav class="card" aria-label="Browse commands">
     <div class="card-title">Browse all {{COUNT}} commands</div>

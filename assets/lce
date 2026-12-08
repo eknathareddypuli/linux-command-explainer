@@ -5,7 +5,7 @@
    Source and docs: https://linux-command-explainer.eknathalabs.com/guard/ */
 'use strict';
 const fs = require('fs');
-const VERSION = 'af0397d1';
+const VERSION = '312e143d';
 const LCE = (function () { const module = { exports: {} }; /*! Linux Command Explainer — engine
  *  Shell-aware parser, command lookup, safety rules, prod-context detection,
  *  safer-alternative generation and "describe → command" matching.
