@@ -48,9 +48,38 @@ export function loadData(root = ROOT) {
     if (!j) continue;
     for (const i of j.intents || []) intents.push(Object.assign({}, i, { _file: rel(f) }));
   }
-  return { commands, categories, rules, intents, problems };
+  const bag = (dir, key) => { const out = []; for (const f of walk(path.join(root, 'data', dir))) { const j = readJson(f, problems); if (!j) continue; for (const x of j[key] || []) out.push(Object.assign({}, x, { _file: rel(f) })); } return out; };
+  const errors = bag('errors', 'errors');
+  const compare = bag('compare', 'compare');
+  const guides = bag('guides', 'guides');
+  const quiz = bag('quiz', 'quiz');
+  const chf = path.join(root, 'data', 'changelog.json');
+  const changelog = fs.existsSync(chf) ? (readJson(chf, problems) || []) : [];
+  const i18n = { ui: {}, sum: {} };
+  const uif = path.join(root, 'data', 'i18n', 'ui.json');
+  if (fs.existsSync(uif)) i18n.ui = readJson(uif, problems) || {};
+  for (const l of ['te', 'hi', 'ta', 'kn']) { const f = path.join(root, 'data', 'i18n', 'summaries.' + l + '.json'); if (fs.existsSync(f)) i18n.sum[l] = readJson(f, problems) || {}; }
+  return { commands, categories, rules, intents, errors, compare, guides, quiz, changelog, i18n, problems };
 }
 
 export function stripPrivate(obj) {
   return JSON.parse(JSON.stringify(obj, (k, v) => (k.startsWith('_') ? undefined : v)));
+}
+
+// Analyse every suggested fix with the engine so the UI can show a risk badge on it (placeholders like <pod> are made lexer-safe).
+export function annotateFixRisks(errors, engine) {
+  const safe = (c) => c.replace(/<([^>]+)>/g, (m, a) => 'X_' + a.replace(/[^A-Za-z0-9]/g, '_'));
+  for (const er of errors) {
+    for (const f of er.fix) f.risk = engine.analyze(safe(f.cmd)).risk;
+  }
+  return errors;
+}
+export const BUCKET = (r) => (r === 'low' ? 'safe' : r === 'medium' ? 'caution' : 'danger');
+export const LANGS = ['te', 'hi', 'ta', 'kn'];
+export function bundle(data) {
+  // 1) base engine to compute fix risks, 2) final core bundle used by the browser + guard
+  const base = stripPrivate({ categories: data.categories, commands: data.commands, rules: data.rules, intents: data.intents });
+  const eng0 = LCE.create(base);
+  const errors = annotateFixRisks(stripPrivate(data.errors), eng0);
+  return Object.assign({}, base, { errors, compare: stripPrivate(data.compare), guides: stripPrivate(data.guides) });
 }

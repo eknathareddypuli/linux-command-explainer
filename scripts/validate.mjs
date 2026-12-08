@@ -1,5 +1,5 @@
 // Validates data/** — run with `npm run validate` (add --stats for a summary, --strict to fail on warnings).
-import { loadData, LCE } from './lib/load-data.mjs';
+import { loadData, LCE, stripPrivate, annotateFixRisks, BUCKET, LANGS } from './lib/load-data.mjs';
 
 const args = new Set(process.argv.slice(2));
 const data = loadData();
@@ -99,6 +99,72 @@ if (eng) {
     for (const s of c.suggestions || []) { if (!eng.byName.has(String(s).toLowerCase()) && !eng.byId.has(LCE.slugify(s))) unresolved++; }
   }
   if (unresolved) warn('suggestions', `${unresolved} suggestion(s) point to commands that have no page yet (they still work as clickable queries)`);
+}
+
+
+/* ── errors / compare / guides / quiz / i18n ── */
+{
+  const clean = stripPrivate({ categories: data.categories, commands: data.commands, rules: data.rules, intents: data.intents });
+  let e0; try { e0 = LCE.create(clean); } catch (e) { err('engine', 'engine failed: ' + e.message); }
+  if (e0) {
+    const eids = new Set();
+    const safe = (c) => c.replace(/<([^>]+)>/g, (m, a) => 'X_' + a.replace(/[^A-Za-z0-9]/g, '_'));
+    for (const er of data.errors) {
+      const w = `${er._file} → error ${er.id}`;
+      if (!str(er.id) || eids.has(er.id)) err(w, 'missing or duplicate id'); eids.add(er.id);
+      if (!str(er.title) || !str(er.cause)) err(w, 'title and cause required');
+      if (!Array.isArray(er.match) || !er.match.length) err(w, 'match[] required');
+      for (const m of er.match || []) { try { new RegExp(m, 'i'); } catch (e) { err(w, 'bad regex ' + m); } }
+      if (!Array.isArray(er.check) || !er.check.length) err(w, 'check[] required');
+      if (!Array.isArray(er.fix) || !er.fix.length) err(w, 'fix[] required');
+      for (const f of er.fix || []) {
+        if (!str(f.cmd) || !str(f.why)) { err(w, 'fix needs cmd and why'); continue; }
+        const r = e0.analyze(safe(f.cmd)).risk;
+        if (r !== 'low' && !str(f.caution)) err(w, `fix "${f.cmd}" is ${r} risk but has no caution`);
+      }
+      if (!SEVS.includes(er.severity) && !['low', 'medium', 'high', 'critical'].includes(er.severity)) err(w, 'bad severity');
+    }
+    const cids = new Set();
+    for (const c of data.compare) {
+      const w = `${c._file} → compare ${c.id}`;
+      if (cids.has(c.id)) err(w, 'duplicate id'); cids.add(c.id);
+      for (const k of ['a', 'b', 'title', 'intro', 'choose_a', 'choose_b', 'caution']) if (!str(c[k])) err(w, 'missing ' + k);
+      if (!Array.isArray(c.rows) || c.rows.length < 2 || c.rows.some((r) => r.length !== 3)) err(w, 'rows must be [aspect, A, B] triples (>=2)');
+      if (!['low', 'medium', 'high', 'critical'].includes(c.risk)) err(w, 'bad risk');
+    }
+    const gids = new Set();
+    for (const g of data.guides) {
+      const w = `${g._file} → guide ${g.id}`;
+      if (gids.has(g.id)) err(w, 'duplicate id'); gids.add(g.id);
+      if (!str(g.title) || !str(g.intro) || !(g.items || []).length || !(g.checklist || []).length) err(w, 'title, intro, items[], checklist[] required');
+    }
+    const qids = new Set();
+    for (const q of data.quiz) {
+      const w = `${q._file} → quiz ${q.id}`;
+      if (qids.has(q.id)) err(w, 'duplicate id'); qids.add(q.id);
+      if (!str(q.cmd) || !str(q.why)) { err(w, 'cmd and why required'); continue; }
+      const r = e0.analyze(q.cmd).risk;
+      if (BUCKET(r) !== BUCKET(q.risk)) err(w, `answer says ${q.risk} but the engine rates "${q.cmd}" as ${r}`);
+    }
+    if (data.quiz.length < 20) warn('quiz', 'fewer than 20 rounds');
+    const ui = data.i18n.ui;
+    for (const [k, v] of Object.entries(ui)) for (const l of ['en', ...LANGS]) if (!str(v[l])) err('data/i18n/ui.json', `key ${k} lacks ${l}`);
+    for (const k of ['warn_medium', 'warn_high', 'warn_critical']) if (!ui[k]) err('data/i18n/ui.json', 'missing ' + k);
+    const must = e0.entries.filter((x) => x.kind !== 'topic' && (x.risk === 'high' || x.risk === 'critical'));
+    for (const l of LANGS) {
+      const d = data.i18n.sum[l];
+      if (!d) { err('data/i18n', 'missing summaries.' + l + '.json'); continue; }
+      for (const id of Object.keys(d)) if (!e0.byId.has(id)) err('data/i18n/summaries.' + l + '.json', 'unknown command id ' + id);
+      const miss = must.filter((x) => !d[x.id]);
+      if (miss.length) err('data/i18n/summaries.' + l + '.json', `missing high-risk summaries: ${miss.slice(0, 5).map((x) => x.id).join(', ')}`);
+      const cover = Object.keys(d).length;
+      if (cover < e0.entries.length) warn('data/i18n/summaries.' + l + '.json', `${cover}/${e0.entries.length} commands translated (rest fall back to English)`);
+    }
+    for (const x of data.commands) {
+      for (const k of ['use_when', 'mistake', 'incident']) if (x[k] != null && !str(x[k])) err(x._file + ' → ' + x.name, k + ' must be a non-empty string');
+      if ((x.risk === 'high') && x.incident == null && !x.kind) { /* optional */ }
+    }
+  }
 }
 
 /* ── report ── */

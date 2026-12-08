@@ -276,6 +276,7 @@
   }
 
   function create(data) {
+    const errors = (data.errors || []).map((er) => Object.assign({}, er, { _re: (er.match || []).map((m) => { try { return new RegExp(m, 'i'); } catch (e) { return /$^/; } }) }));
     const entries = [];
     const byId = new Map();
     const byName = new Map();
@@ -843,9 +844,65 @@
       return L.join('\n');
     }
 
+
+    /* ── blast radius: how far can this command reach? (heuristic, never a guarantee) ── */
+    const LEVELS = ['single object', 'namespace / directory', 'host / cluster', 'account / fleet'];
+    function blast(a) {
+      const txt = a.input || '';
+      const nodes = [];
+      let lvl = 0;
+      const add = (level, kind, label, detail, sev) => { nodes.push({ kind, label, detail, sev: sev || 'medium', level }); if (level > lvl) lvl = level; };
+      const has = (re) => re.test(txt);
+      const risky = a.risk === 'high' || a.risk === 'critical';
+      if (has(/\bsudo\b/)) add(2, 'privilege', 'Runs as root', 'No permission checks stop a mistake; it can touch any file on this host.', 'high');
+      if (has(/(^|\s)(-A|--all-namespaces)\b/)) add(3, 'k8s', 'All namespaces', 'Affects every namespace in the cluster, including system and other teams\u2019 workloads.', 'critical');
+      else if (has(/(^|\s)(-n|--namespace)[ =]\S*(prod|production|prd|live)/i)) add(2, 'k8s', 'Production namespace', 'Live traffic is served from here; changes take effect immediately.', 'critical');
+      else if (has(/(^|\s)(-n|--namespace)[ =]\S+/)) add(1, 'k8s', 'One namespace', 'Limited to the named namespace.', 'low');
+      if (has(/\bkubectl\b.*\b(delete|drain|cordon|replace|scale)\b.*(--all\b|\ball\b)/)) add(2, 'k8s', '"--all" / "all" selector', 'Matches every object of that type in scope, not just one.', 'critical');
+      if (has(/\bkubectl\b.*\bdelete\b.*\b(ns|namespace)\b/)) add(2, 'k8s', 'Deletes a whole namespace', 'Everything inside (pods, secrets, PVCs) is removed with it.', 'critical');
+      if (has(/\bkubectl\b.*\b(drain|cordon)\b/)) add(2, 'k8s', 'Node-wide effect', 'Every pod on that node is evicted or blocked from scheduling.', 'high');
+      if (has(/--(context|cluster)[ =]\S*(prod|prd|live)/i)) add(2, 'k8s', 'Production cluster context', 'Targets the production cluster.', 'critical');
+      if (has(/\bansible(-playbook)?\b/)) add(2, 'host', 'Many hosts (inventory)', 'Runs on every host the inventory/--limit matches; try --limit and --check first.', 'high');
+      else if (has(/\b(ssh|scp|rsync)\b[^|;&]*\S+@\S+/)) add(2, 'host', 'Remote host', 'Runs on another machine \u2014 confirm which one with `hostname`.', 'medium');
+      if (has(/\brm\b[^|;&]*\s(-\w*[rR]\w*|--recursive)/) || has(/\bfind\b[^|;]*(-delete|-exec\s+rm)/)) add(1, 'fs', 'Recursive delete', 'Removes a whole directory tree; nothing goes to a trash.', 'high');
+      if (has(/(^|\s)(\/|\/\*|~\/?|\$HOME)(\s|$)|(^|\s)\/(etc|var|usr|boot|bin|sbin|lib\w*|opt|home|root|srv|sys|proc)(\/|\s|$)/) && has(/\b(rm|chmod|chown|mv|dd|shred|truncate|find)\b/)) add(2, 'fs', 'System or home path', 'Targets a system-wide location, not a single project folder.', 'critical');
+      if (has(/\*/) && has(/\b(rm|chmod|chown|mv|truncate|shred)\b/)) add(1, 'fs', 'Wildcard expansion', 'The shell expands * before the command runs \u2014 the real target list may be much larger than you expect.', 'medium');
+      if (has(/\b(chmod|chown)\b[^|;&]*\s-\w*R/)) add(1, 'fs', 'Recursive permission change', 'Every file under the path is modified; exact permission bits are hard to restore.', 'high');
+      if (has(/\b(dd|mkfs(\.\w+)?|wipefs|fdisk|parted|sgdisk|shred)\b[^|;&]*\/dev\/(sd|nvme|vd|xvd|hd|mmcblk)\w*/)) add(2, 'disk', 'Whole block device', 'Overwrites or reformats an entire disk and every filesystem on it.', 'critical');
+      if (has(/\bterraform\b.*\b(apply|destroy)\b/)) add(has(/destroy|-auto-approve/) ? 3 : 2, 'iac', has(/destroy/) ? 'Destroys managed infrastructure' : 'Changes managed infrastructure', has(/-auto-approve/) ? 'No plan review: everything in state is applied immediately.' : 'Applies every change in the plan to the selected workspace/account.', has(/destroy|-auto-approve/) ? 'critical' : 'high');
+      if (has(/\b(aws|gcloud|az)\s/)) add(3, 'cloud', 'Cloud account', 'Acts on real cloud resources in the active account/project/subscription (check `aws sts get-caller-identity`, `gcloud config list` or `az account show`).', risky ? 'critical' : 'medium');
+      if (has(/\bdocker\b.*\b(prune|rm\s+-f|rmi|kill|stop)\b/) || has(/\bdocker\b.*\$\(/)) add(2, 'docker', 'All matching containers/images/volumes', 'Prune and $(\u2026) expansions act on everything that matches on this Docker host, including other projects.', 'high');
+      if (has(/\bgit\b.*\bpush\b.*(--force|\s-f\b|--mirror|--delete|\s:\S+)/)) add(2, 'git', 'Shared remote history', 'Rewrites or deletes refs on the remote that every collaborator and CI pipeline uses.', 'high');
+      if (has(/\bgit\b.*\b(reset\s+--hard|clean\s+-\w*f)/)) add(0, 'git', 'Uncommitted work', 'Local changes and untracked files are discarded and not recoverable via git.', 'high');
+      if (has(/\b(DROP|TRUNCATE|DELETE\s+FROM)\b/i) || has(/\b(redis-cli)\b.*\b(flushall|flushdb)\b/i)) add(2, 'db', 'Database data', 'Deletes rows or tables; without a WHERE clause or a backup it affects the whole table or database.', 'critical');
+      if (has(/\b(systemctl|service)\b[^|;&]*\b(stop|disable|mask|restart)\b/) || has(/\b(reboot|shutdown|halt|poweroff)\b/)) add(2, 'host', 'Services / whole host', 'Interrupts running services (or the whole machine) and every connection to them, including your SSH session.', 'high');
+      if (has(/\biptables\b[^|;&]*(\s-F|\s-X|--flush|-P\s+\w+\s+(DROP|REJECT))|\bufw\s+(reset|enable|default\s+deny)|\bnft\s+flush/)) add(2, 'network', 'Firewall rules', 'Can cut every connection to this host \u2014 including the SSH session you are typing in.', 'critical');
+      if (has(/\bkill(all)?\s+(-9|-KILL|-SIGKILL)|\bpkill\b|\bkillall\b|xargs\s+(sudo\s+)?kill/)) add(1, 'process', 'Matching processes', 'Every process matching the pattern dies with no cleanup; check with `pgrep -a` first.', 'high');
+      if (has(/\bxargs\b|\bfind\b[^|;]*-exec/)) add(1, 'fan-out', 'Fan-out to many targets', 'The command runs once per match; how many depends on what the left side finds.', 'medium');
+      if (has(/\|\s*(sudo\s+)?(ba|z)?sh\b/)) add(2, 'remote-code', 'Runs downloaded code as you', 'Whatever the remote script does, it does with your privileges.', 'critical');
+      if (!nodes.length) add(0, 'single', risky ? 'Local, but high impact' : 'Local scope', risky ? 'No wide target detected, but the command itself is high risk.' : 'No wide-reaching target detected.', risky ? 'high' : 'low');
+      const order = { critical: 3, high: 2, medium: 1, low: 0 };
+      nodes.sort((x, y) => order[y.sev] - order[x.sev] || y.level - x.level);
+      const summary = lvl >= 3 ? 'Could affect an entire account, all namespaces or a whole fleet.' : lvl === 2 ? 'Could affect a whole host, cluster or production environment.' : lvl === 1 ? 'Could affect many files or objects within one scope.' : 'Likely limited to a single object or your local work.';
+      return { level: lvl, levelName: LEVELS[lvl], levels: LEVELS, nodes, summary };
+    }
+
+    /* ── error explainer ── */
+    function explainError(text, limit) {
+      const t = String(text || '');
+      const out = [];
+      for (const er of errors) {
+        let score = 0;
+        for (const re of er._re) { const m = re.exec(t); if (m) score += 1 + Math.min(m[0].length, 40) / 40; }
+        if (score > 0) out.push({ score, error: er });
+      }
+      out.sort((a, b) => b.score - a.score);
+      return out.slice(0, limit || 3);
+    }
+
     return {
       entries, byId, byName, categories, intents, rules, signals,
-      lookup, findEntry, analyze, reverse, completions, toMarkdown, resolveSuggestion,
+      lookup, findEntry, analyze, reverse, blast, explainError, errors, compare: (data.compare || []), guides: (data.guides || []), quiz: (data.quiz || []), completions, toMarkdown, resolveSuggestion,
       extractorNames: Object.keys(EXTRACT),
       lex, slugify, stats() {
         const by = {};
