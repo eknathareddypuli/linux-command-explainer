@@ -3,7 +3,7 @@
 The site is generated from JSON in `data/`. You never edit the HTML by hand.
 
 ```bash
-git clone https://github.com/eknatha/linux-command-explainer && cd linux-command-explainer
+cd linux-command-explainer             # your checkout of this project
 npm run new -- "ethtool" networking   # scaffold a command (fills TODOs for you)
 npm run check                          # validate + build + test
 npm run serve                          # http://localhost:8080
@@ -18,6 +18,7 @@ Requires Node ≥ 18. There are no dependencies to install.
 | `name` | yes | `kubectl delete` style names are fine; they get their own page `/cmd/kubectl-delete/` |
 | `summary`, `explanation` | yes | summary ≤ 200 chars; explanation ≥ 40 chars |
 | `risk` + `risk_reason` | yes | `low`, `medium` or `high` |
+| `use_when`, `mistake`, `incident` | recommended | one sentence each: when you'd use it, the common mistake, how it goes wrong (shown on the command page) |
 | `cautions` | **medium/high** | what can go wrong, in plain sentences. The validator fails without it. |
 | `safer` | recommended for high | `{cmd, why}` — a dry-run or less destructive form |
 | `flags`, `examples` | yes | add `caution` to a flag that is dangerous |
@@ -45,6 +46,19 @@ Rules fire on the *whole* command line (pipes, `ssh host "…"`, `bash -c`, `$(�
 
 `match` is a list of keyword groups (a query must hit most groups), `say` are example phrasings, `slots` pull values out of the sentence (size, days, path, port, namespace, pod, service, user, host, …) and `cmd` is the template. Prefer **preview/dry-run** forms (`-print` before `-delete`).
 
+## Other data
+
+| path | what | validator enforces |
+|---|---|---|
+| `data/errors/*.json` | error explainer: `{id,title,match:[regex],cause,severity,check:[cmd],fix:[{cmd,why,caution}]}` | any fix the engine rates above *low* **must** have a `caution` |
+| `data/compare/*.json` | `X vs Y` pages | `caution` required; non-low `risk` shows a danger banner |
+| `data/guides/*.json` | safety guides (dangerous idiom → what goes wrong → do this instead) | items + checklist required |
+| `data/quiz/*.json` | "Spot the danger" rounds | the safe/caution/dangerous answer must agree with the engine |
+| `data/i18n/ui.json`, `summaries.<te|hi|ta|kn>.json` | UI strings and command summaries | every high/critical command must have a summary in every language; ui keys need all 5 languages |
+| `data/changelog.json` | changelog page + "last reviewed" date | |
+
+Translations are machine-generated; native-speaker corrections are welcome as edits to the JSON files.
+
 ## Pull request checklist
 
-`npm run check` must pass and the generated files must be committed (CI fails otherwise). Keep examples copy-pasteable and non-destructive by default.
+`npm run check` must pass and the generated files must be committed (CI fails otherwise). Keep examples copy-pasteable and non-destructive by default. Every dangerous command or fix needs a warning/caution — the validator and tests fail otherwise.

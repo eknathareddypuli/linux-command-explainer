@@ -2,6 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://linux-command-explainer.eknathalabs.com/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/play/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guard/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/changelog/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/category/linux-files/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/category/linux-text/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/category/linux-system/</loc></url>
@@ -18,6 +25,97 @@
   <url><loc>https://linux-command-explainer.eknathalabs.com/category/observability/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/category/packages/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/category/services/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/linux-files/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/linux-text/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/linux-system/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/linux-storage/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/users-security/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/networking/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/shell/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/kubernetes/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/containers/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/git/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/iac/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/cloud/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/databases/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/observability/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/packages/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cheatsheet/services/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/commands-that-take-down-production/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/safer-than-rm-rf/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/kubectl-safety-checklist/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/git-force-push/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/terraform-apply-safely/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/disk-full-troubleshooting/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/ssh-lockout-prevention/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/docker-cleanup-without-data-loss/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/linux-permissions/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/database-safety/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/guides/pipes-and-xargs-pitfalls/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/rsync-vs-scp/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/apt-vs-dnf/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/iptables-vs-nftables/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/kill-vs-pkill/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/docker-vs-podman/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/curl-vs-wget/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/cron-vs-systemd-timers/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/ss-vs-netstat/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/git-merge-vs-git-rebase/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/kubectl-apply-vs-kubectl-create/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/tar-vs-zip/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/grep-vs-ripgrep-(rg)/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/find-vs-fd/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/ufw-vs-firewalld/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/top-vs-htop/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/systemctl-restart-vs-systemctl-reload/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/compare/rm-vs-trash-cli/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/permission-denied/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/no-space/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/too-many-open-files/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/connection-refused/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/connection-timed-out/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/dns-fail/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/crashloop/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/imagepull/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/oomkilled/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/pod-pending/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/evicted/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/terminating/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/x509/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/hostkey/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/publickey/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/addr-in-use/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/read-only-fs/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/device-busy/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/cmd-not-found/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/segfault/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/git-nonff/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/git-detached/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/git-notrepo/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/git-conflict/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/tf-lock/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/tf-drift/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/docker-sock/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/k8s-forbidden/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/k8s-localhost/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/http-502/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/inotify/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/dpkg-lock/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/arg-list/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/bad-interp/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/sudoers/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/svc-failed/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/stale-nfs/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/fs-corrupt/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/ssl-handshake/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/pip-extenv/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/npm-eacces/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/cert-manager/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/lock-pid/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/rate-limit/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/mem-leak/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/ssh-timeout/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/errors/helm/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/aws/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/aws-s3/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/aws-s3api/</loc></url>
@@ -78,6 +176,18 @@
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/hadolint/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/dive/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/lxc/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-save/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-load/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-tag/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-commit/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-kill/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-restart/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-top/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-events/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-swarm/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-context/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/docker-buildx/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/podman-compose/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/psql/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/pg_dump/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mysqldump/</loc></url>
@@ -95,6 +205,16 @@
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mysqladmin/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mysqlcheck/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/influx/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/createdb/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/dropdb/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/vacuumdb/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/pg_ctl/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/pg_upgrade/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mongoexport/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mongoimport/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/redis-benchmark/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mariadb/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mysqlimport/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-log/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-stash/</loc></url>
@@ -125,6 +245,21 @@
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-worktree/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-config/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/gh/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-show/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-ls-files/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-grep/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-shortlog/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-describe/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-rev-parse/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-apply/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-am/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-format-patch/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-gc/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-fsck/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-filter-repo/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-lfs/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-archive/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/git-notes/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/terraform-init/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/terraform-plan/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/terraform-apply/</loc></url>
@@ -202,6 +337,11 @@
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/helm-template/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/kubens/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/istioctl/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/kubeseal/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/k3s/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/microk8s/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/oc/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/skaffold/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/ls/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/cd/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/pwd/</loc></url>
@@ -254,6 +394,8 @@
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/rename/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/shred/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mkfifo/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/chgrp/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/fallocate/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/lsblk/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mount/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/lvm/</loc></url>
@@ -294,6 +436,13 @@
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/rclone/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/restic/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/borg/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/mkswap/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/swapon/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/swapoff/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/fstrim/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/losetup/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/exportfs/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/showmount/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/ps/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/kill/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/systemctl/</loc></url>
@@ -390,6 +539,20 @@
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/ntpdate/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/busctl/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/systemd-cat/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/rmmod/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/insmod/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/depmod/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/update-grub/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/grub-install/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/efibootmgr/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/dracut/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/update-alternatives/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/ldconfig/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/systemd-cgtop/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/systemd-cgls/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/machinectl/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/networkctl/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/dpkg-reconfigure/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/grep/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/awk/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/sed/</loc></url>
@@ -649,4 +812,18 @@
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/openssl-s_client/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/openssl-req/</loc></url>
   <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/ufw-allow/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/setsebool/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/getsebool/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/sestatus/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/chcon/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/aa-status/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/kinit/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/klist/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/rkhunter/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/clamscan/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/sops/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/cosign/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/syft/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/grype/</loc></url>
+  <url><loc>https://linux-command-explainer.eknathalabs.com/cmd/vault/</loc></url>
 </urlset>

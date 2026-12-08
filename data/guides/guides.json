@@ -1,0 +1,470 @@
+{
+ "guides": [
+  {
+   "id": "commands-that-take-down-production",
+   "title": "Commands that take down production",
+   "description": "The one-liners behind real outages, and what to run instead.",
+   "intro": "Most outages are not exotic: they are ordinary commands run on the wrong target, with the wrong scope, or without a preview.",
+   "items": [
+    {
+     "cmd": "rm -rf $DIR/",
+     "problem": "An empty or unset $DIR becomes rm -rf / .",
+     "fix": "set -u; rm -rf -- \"${DIR:?}/\"  (and preview with ls first)"
+    },
+    {
+     "cmd": "kubectl delete pod --all -n production",
+     "problem": "Every pod in the namespace is killed at once.",
+     "fix": "kubectl delete pod <name> -n production, after kubectl get pod -n production"
+    },
+    {
+     "cmd": "terraform apply -auto-approve",
+     "problem": "No plan review; can destroy and recreate databases.",
+     "fix": "terraform plan -out=tfplan, review, then terraform apply tfplan"
+    },
+    {
+     "cmd": "iptables -F",
+     "problem": "Flushes rules; with a DROP policy it locks out SSH.",
+     "fix": "Test on a console session; schedule a rollback with `at`."
+    },
+    {
+     "cmd": "chmod -R 777 /",
+     "problem": "Breaks sudo, ssh and many services that refuse wide-open permissions.",
+     "fix": "Fix only the specific path with the minimal mode (e.g. 750)."
+    },
+    {
+     "cmd": "dd if=… of=/dev/sda",
+     "problem": "Overwrites the wrong disk when device names change.",
+     "fix": "lsblk -f and confirm the target by serial/UUID first."
+    },
+    {
+     "cmd": "git push --force origin main",
+     "problem": "Erases teammates’ commits and breaks CI.",
+     "fix": "git push --force-with-lease on your own feature branch only."
+    },
+    {
+     "cmd": "DROP TABLE / DELETE FROM x;",
+     "problem": "Missing WHERE clause deletes everything.",
+     "fix": "Run SELECT with the same WHERE first, inside a transaction."
+    }
+   ],
+   "checklist": [
+    "Which cluster/host/account am I on? (kubectl config current-context, hostname, aws sts get-caller-identity)",
+    "Did I preview the target list (ls, get, --dry-run, plan)?",
+    "Is there a recent backup or snapshot?",
+    "Can I undo this? If not, who must approve?"
+   ]
+  },
+  {
+   "id": "safer-than-rm-rf",
+   "title": "Safer alternatives to rm -rf, chmod 777 and kill -9",
+   "description": "Same goals, much smaller blast radius.",
+   "intro": "Each dangerous idiom exists because it is fast. These alternatives take seconds longer and fail safe.",
+   "items": [
+    {
+     "cmd": "rm -rf dir",
+     "problem": "No undo, wrong-path risk.",
+     "fix": "ls dir first; rm -ri dir; or trash-put dir; or mv dir /tmp/dir.bak and delete later."
+    },
+    {
+     "cmd": "rm *.log",
+     "problem": "Glob can match more than expected.",
+     "fix": "echo *.log or ls *.log first; find . -maxdepth 1 -name \"*.log\" -print"
+    },
+    {
+     "cmd": "chmod 777 file",
+     "problem": "Gives every user write access.",
+     "fix": "chmod 640 / 750 and chown to the right user or group."
+    },
+    {
+     "cmd": "chmod -R 755 /var/www",
+     "problem": "Makes data files executable, changes many files.",
+     "fix": "find /var/www -type d -exec chmod 755 {} + ; find /var/www -type f -exec chmod 644 {} +"
+    },
+    {
+     "cmd": "kill -9 PID",
+     "problem": "No cleanup; leaves locks and corrupt state.",
+     "fix": "kill PID (SIGTERM), wait, then kill -9 only if it hangs."
+    },
+    {
+     "cmd": "pkill -f name",
+     "problem": "Pattern can match unrelated processes.",
+     "fix": "pgrep -af name first, then kill the specific PIDs."
+    },
+    {
+     "cmd": "sudo rm -rf /var/lib/docker",
+     "problem": "Destroys all images, volumes and containers.",
+     "fix": "docker system df; docker image prune; remove specific volumes by name."
+    }
+   ],
+   "checklist": [
+    "Quote variables and use -- before filenames.",
+    "Use -i / --dry-run / -n where available.",
+    "Prefer reversible actions (mv, snapshots).",
+    "Never use wildcards with sudo without previewing."
+   ]
+  },
+  {
+   "id": "kubectl-safety-checklist",
+   "title": "kubectl safety checklist",
+   "description": "Habits that prevent wrong-cluster and wrong-namespace incidents.",
+   "intro": "kubectl acts on whatever context is current. Make the target visible every time.",
+   "items": [
+    {
+     "cmd": "kubectl delete …",
+     "problem": "Wrong context/namespace.",
+     "fix": "kubectl config current-context; always pass -n <ns>."
+    },
+    {
+     "cmd": "kubectl apply -f .",
+     "problem": "Applies every manifest in the folder.",
+     "fix": "kubectl diff -f x.yaml; kubectl apply --dry-run=server -f x.yaml"
+    },
+    {
+     "cmd": "kubectl delete ns <ns>",
+     "problem": "Deletes everything inside.",
+     "fix": "kubectl get all,pvc,secret -n <ns> first; confirm backups."
+    },
+    {
+     "cmd": "kubectl drain <node>",
+     "problem": "Evicts all pods on the node.",
+     "fix": "kubectl drain --dry-run=server; check PodDisruptionBudgets."
+    },
+    {
+     "cmd": "kubectl exec -it pod -- sh",
+     "problem": "Changes in a running pod are lost or affect production.",
+     "fix": "Prefer kubectl debug with an ephemeral container."
+    },
+    {
+     "cmd": "kubectl scale --replicas=0",
+     "problem": "Takes the service down.",
+     "fix": "Announce, scale one deployment at a time, record the old value."
+    },
+    {
+     "cmd": "kubectl edit",
+     "problem": "Live edit with no review or history.",
+     "fix": "Edit the manifest in git and apply it."
+    }
+   ],
+   "checklist": [
+    "Use a shell prompt that shows context and namespace.",
+    "Use separate kubeconfigs for prod.",
+    "Always --dry-run=server / diff before apply.",
+    "Never use --all or -A with delete."
+   ]
+  },
+  {
+   "id": "git-force-push",
+   "title": "Git force-push without losing work",
+   "description": "When history rewriting is okay, and how to recover.",
+   "intro": "Force-push is not evil, it is just unrecoverable for everyone else.",
+   "items": [
+    {
+     "cmd": "git push --force",
+     "problem": "Overwrites remote regardless of what is there.",
+     "fix": "git push --force-with-lease (fails if someone else pushed)."
+    },
+    {
+     "cmd": "git reset --hard",
+     "problem": "Discards uncommitted work.",
+     "fix": "git stash, or git switch -c backup before resetting."
+    },
+    {
+     "cmd": "git clean -fdx",
+     "problem": "Deletes untracked and ignored files (.env, builds).",
+     "fix": "git clean -nd first (dry run)."
+    },
+    {
+     "cmd": "git rebase -i main",
+     "problem": "Rewrites commits.",
+     "fix": "Only on unpublished commits; create a backup branch."
+    },
+    {
+     "cmd": "git branch -D x",
+     "problem": "Drops unmerged branch.",
+     "fix": "git branch -d x (safe); recover with git reflog."
+    }
+   ],
+   "checklist": [
+    "Never force-push main/master (enable branch protection).",
+    "git reflog is your safety net for ~90 days.",
+    "Tell the team before rewriting shared history."
+   ]
+  },
+  {
+   "id": "terraform-apply-safely",
+   "title": "Terraform apply safely",
+   "description": "Plan review, state hygiene and guardrails.",
+   "intro": "Terraform is idempotent, not forgiving: a plan is a promise, a destroy is forever.",
+   "items": [
+    {
+     "cmd": "terraform apply -auto-approve",
+     "problem": "Skips review.",
+     "fix": "terraform plan -out=tfplan; review; terraform apply tfplan"
+    },
+    {
+     "cmd": "terraform destroy",
+     "problem": "Destroys everything in state.",
+     "fix": "terraform plan -destroy; use -target only for emergencies."
+    },
+    {
+     "cmd": "terraform state rm",
+     "problem": "Orphans real resources.",
+     "fix": "terraform state pull > backup.tfstate first."
+    },
+    {
+     "cmd": "terraform force-unlock",
+     "problem": "Can corrupt state during an apply.",
+     "fix": "Confirm no run is active in CI."
+    },
+    {
+     "cmd": "terraform import",
+     "problem": "Mismatch leads to replacement.",
+     "fix": "Write the matching config, then plan until clean."
+    }
+   ],
+   "checklist": [
+    "Remote state with locking and versioning.",
+    "prevent_destroy on databases and buckets.",
+    "Separate workspaces/accounts for prod.",
+    "Never apply from a laptop in production."
+   ]
+  },
+  {
+   "id": "disk-full-troubleshooting",
+   "title": "Disk full troubleshooting",
+   "description": "Find what is using space without breaking things.",
+   "intro": "Start read-only, delete last, and remember inodes and deleted-but-open files.",
+   "items": [
+    {
+     "cmd": "df -hT && df -i",
+     "problem": "Blocks vs inodes.",
+     "fix": "Read-only: shows which filesystem is full."
+    },
+    {
+     "cmd": "du -xh --max-depth=1 / | sort -h | tail",
+     "problem": "Where is it?",
+     "fix": "-x stays on one filesystem."
+    },
+    {
+     "cmd": "lsof +L1",
+     "problem": "Deleted files still held open.",
+     "fix": "Restart the owning process to release."
+    },
+    {
+     "cmd": "journalctl --vacuum-size=200M",
+     "problem": "Logs eat space.",
+     "fix": "Discards old logs permanently."
+    },
+    {
+     "cmd": "docker system df",
+     "problem": "Docker layers/volumes.",
+     "fix": "docker image prune (not volume prune)."
+    },
+    {
+     "cmd": "rm -rf /var/log/*",
+     "problem": "Deletes logs and breaks services expecting files.",
+     "fix": "Truncate: : > /var/log/big.log, or logrotate -f."
+    }
+   ],
+   "checklist": [
+    "Check df -h and df -i.",
+    "Never delete from /var/lib/* unless you know the service.",
+    "Add monitoring at 80%."
+   ]
+  },
+  {
+   "id": "ssh-lockout-prevention",
+   "title": "SSH lockout prevention",
+   "description": "Change sshd, firewall or users without losing access.",
+   "intro": "Most lockouts happen while you are connected through the thing you are changing.",
+   "items": [
+    {
+     "cmd": "systemctl restart sshd",
+     "problem": "A bad config means no new sessions.",
+     "fix": "sshd -t first; keep your current session open; test a second login."
+    },
+    {
+     "cmd": "ufw enable",
+     "problem": "Default deny blocks port 22.",
+     "fix": "ufw allow OpenSSH first."
+    },
+    {
+     "cmd": "iptables -P INPUT DROP",
+     "problem": "Cuts the session.",
+     "fix": "Add ACCEPT for established and port 22 first; use at-job rollback."
+    },
+    {
+     "cmd": "PasswordAuthentication no",
+     "problem": "Locks you out without a key.",
+     "fix": "Verify key login in a second terminal first."
+    },
+    {
+     "cmd": "usermod -L user / passwd -l",
+     "problem": "Locks the account.",
+     "fix": "Confirm another admin exists."
+    },
+    {
+     "cmd": "chmod 777 ~/.ssh",
+     "problem": "sshd refuses keys with loose permissions.",
+     "fix": "chmod 700 ~/.ssh; chmod 600 authorized_keys"
+    }
+   ],
+   "checklist": [
+    "Keep one session open while testing.",
+    "Use `at now+5min` to revert risky changes.",
+    "Know the cloud console / serial console path."
+   ]
+  },
+  {
+   "id": "docker-cleanup-without-data-loss",
+   "title": "Docker cleanup without data loss",
+   "description": "Reclaim space but keep your volumes.",
+   "intro": "Docker prune commands are broad. Choose the narrowest one.",
+   "items": [
+    {
+     "cmd": "docker system prune -a --volumes",
+     "problem": "Deletes unused images AND volumes (databases).",
+     "fix": "docker image prune; docker container prune; list volumes first."
+    },
+    {
+     "cmd": "docker rm -f $(docker ps -aq)",
+     "problem": "Removes every container on the host.",
+     "fix": "docker ps -a --filter status=exited, then remove by name."
+    },
+    {
+     "cmd": "docker volume prune",
+     "problem": "Removes volumes not attached to a running container.",
+     "fix": "docker volume ls; back up needed ones."
+    },
+    {
+     "cmd": "docker rmi -f $(docker images -q)",
+     "problem": "Removes all images.",
+     "fix": "docker image prune (dangling only)."
+    },
+    {
+     "cmd": "docker run -v /:/host --privileged",
+     "problem": "Container gets full host access.",
+     "fix": "Mount only the directories needed, read-only (:ro)."
+    }
+   ],
+   "checklist": [
+    "Run docker system df first.",
+    "Name your volumes.",
+    "Back up volumes before pruning."
+   ]
+  },
+  {
+   "id": "linux-permissions",
+   "title": "Linux permissions done right",
+   "description": "chmod/chown without breaking the system.",
+   "intro": "Permissions are security boundaries; broad changes are hard to undo exactly.",
+   "items": [
+    {
+     "cmd": "chmod -R 777 .",
+     "problem": "World-writable everything.",
+     "fix": "Use 755 dirs/644 files; add group access with chgrp + 775/664 where needed."
+    },
+    {
+     "cmd": "chown -R user /",
+     "problem": "Breaks the OS.",
+     "fix": "chown on the specific directory only."
+    },
+    {
+     "cmd": "chmod +s file",
+     "problem": "Setuid can allow privilege escalation.",
+     "fix": "Avoid; use sudoers rules."
+    },
+    {
+     "cmd": "umask 000",
+     "problem": "New files are world-writable.",
+     "fix": "umask 022 or 027."
+    },
+    {
+     "cmd": "sudo chmod -R … /etc",
+     "problem": "Breaks sudo/ssh.",
+     "fix": "Restore from package: dpkg --verify / rpm -V."
+    }
+   ],
+   "checklist": [
+    "Principle of least privilege.",
+    "Record getfacl -R > backup before bulk changes."
+   ]
+  },
+  {
+   "id": "database-safety",
+   "title": "Database safety practices",
+   "description": "Destructive SQL and admin commands.",
+   "intro": "Production databases need a second person or a transaction.",
+   "items": [
+    {
+     "cmd": "DELETE FROM t;",
+     "problem": "No WHERE: all rows.",
+     "fix": "BEGIN; SELECT count(*) …; DELETE … WHERE …; check; COMMIT/ROLLBACK."
+    },
+    {
+     "cmd": "DROP DATABASE x;",
+     "problem": "Irreversible.",
+     "fix": "Dump first (pg_dump / mysqldump); require a confirm step."
+    },
+    {
+     "cmd": "TRUNCATE t;",
+     "problem": "Cannot be rolled back on some engines.",
+     "fix": "Backup and use maintenance window."
+    },
+    {
+     "cmd": "redis-cli FLUSHALL",
+     "problem": "Empties every database.",
+     "fix": "Use SCAN + DEL on a prefix; rename-command FLUSHALL in prod."
+    },
+    {
+     "cmd": "pg_restore --clean",
+     "problem": "Drops objects before recreating.",
+     "fix": "Restore into a new database first."
+    }
+   ],
+   "checklist": [
+    "Test restores regularly.",
+    "Use read-only users for analysis.",
+    "Wrap changes in transactions."
+   ]
+  },
+  {
+   "id": "pipes-and-xargs-pitfalls",
+   "title": "Pipes, xargs and find pitfalls",
+   "description": "Where one-liners multiply their blast radius.",
+   "intro": "A pipe makes a command run once per input line; the left side decides how much happens.",
+   "items": [
+    {
+     "cmd": "ps aux | grep x | awk '{print $2}' | xargs kill -9",
+     "problem": "grep matches itself and unrelated processes.",
+     "fix": "pgrep -af x; then kill the verified PIDs."
+    },
+    {
+     "cmd": "find . -name \"*.log\" | xargs rm",
+     "problem": "Breaks on spaces; deletes whatever matched.",
+     "fix": "find . -name \"*.log\" -print0 | xargs -0 rm after a -print preview."
+    },
+    {
+     "cmd": "ls | xargs rm",
+     "problem": "Parses ls output, breaks on odd names.",
+     "fix": "Use globs or find -print0."
+    },
+    {
+     "cmd": "curl url | sudo bash",
+     "problem": "Runs unreviewed code as root.",
+     "fix": "curl -o install.sh url; less install.sh; bash install.sh"
+    },
+    {
+     "cmd": "cmd1; cmd2",
+     "problem": "Continues even if cmd1 failed.",
+     "fix": "cmd1 && cmd2, plus set -euo pipefail in scripts."
+    }
+   ],
+   "checklist": [
+    "Preview the left side alone first.",
+    "Use -print0 / -0.",
+    "Use set -euo pipefail."
+   ]
+  }
+ ]
+}

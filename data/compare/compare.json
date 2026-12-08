@@ -1,0 +1,525 @@
+{
+ "compare": [
+  {
+   "id": "rsync-vs-scp",
+   "a": "rsync",
+   "b": "scp",
+   "title": "rsync vs scp",
+   "intro": "Both copy files over SSH; rsync only transfers differences and can resume.",
+   "rows": [
+    [
+     "Transfers only changes",
+     "Yes",
+     "No (always full copy)"
+    ],
+    [
+     "Resume after interruption",
+     "Yes (--partial)",
+     "No"
+    ],
+    [
+     "Can delete extra files at destination",
+     "Yes (--delete)",
+     "No"
+    ],
+    [
+     "Preserves permissions/times",
+     "-a",
+     "-p"
+    ],
+    [
+     "Dry run",
+     "--dry-run / -n",
+     "No"
+    ]
+   ],
+   "choose_a": "Repeated syncs, big trees, flaky links, backups.",
+   "choose_b": "One-off single small file where rsync is not installed.",
+   "caution": "rsync --delete removes files at the destination. Always run it with --dry-run first, and mind the trailing slash on the source.",
+   "risk": "high"
+  },
+  {
+   "id": "apt-vs-dnf",
+   "a": "apt",
+   "b": "dnf",
+   "title": "apt vs dnf",
+   "intro": "Package managers for Debian/Ubuntu (apt) and RHEL/Fedora (dnf).",
+   "rows": [
+    [
+     "Family",
+     "Debian, Ubuntu",
+     "RHEL, Fedora, Rocky, Alma"
+    ],
+    [
+     "Package format",
+     ".deb",
+     ".rpm"
+    ],
+    [
+     "Install",
+     "apt install pkg",
+     "dnf install pkg"
+    ],
+    [
+     "Remove with config",
+     "apt purge pkg",
+     "dnf remove pkg"
+    ],
+    [
+     "Undo a transaction",
+     "No built-in",
+     "dnf history undo <id>"
+    ]
+   ],
+   "choose_a": "Debian-based systems.",
+   "choose_b": "RHEL-family systems; you want transaction history/undo.",
+   "caution": "`-y` skips the confirmation prompt on both: review the list of removals before approving, especially with autoremove/purge.",
+   "risk": "medium"
+  },
+  {
+   "id": "iptables-vs-nftables",
+   "a": "iptables",
+   "b": "nftables",
+   "title": "iptables vs nftables",
+   "intro": "nftables is the modern replacement for iptables in the Linux kernel.",
+   "rows": [
+    [
+     "Status",
+     "Legacy (often shim to nft)",
+     "Current default"
+    ],
+    [
+     "Rule syntax",
+     "One flag set per table",
+     "Unified syntax, sets, maps"
+    ],
+    [
+     "Atomic ruleset load",
+     "No",
+     "Yes (nft -f)"
+    ],
+    [
+     "IPv4+IPv6",
+     "Separate tools",
+     "One tool (inet)"
+    ]
+   ],
+   "choose_a": "Existing scripts and docs written for iptables.",
+   "choose_b": "New deployments; you want atomic updates and sets.",
+   "caution": "Flushing rules (iptables -F / nft flush ruleset) on a remote host can cut your SSH session. Keep a second session open or schedule a rollback (e.g. `at now + 5 minutes`).",
+   "risk": "critical"
+  },
+  {
+   "id": "kill-vs-pkill",
+   "a": "kill",
+   "b": "pkill",
+   "title": "kill vs pkill vs killall",
+   "intro": "kill targets a PID; pkill/killall match by name or pattern.",
+   "rows": [
+    [
+     "Target",
+     "PID",
+     "Pattern (pkill) / exact name (killall)"
+    ],
+    [
+     "Preview matches",
+     "ps -p <pid>",
+     "pgrep -a <pattern>"
+    ],
+    [
+     "Risk of wrong target",
+     "Low",
+     "High (pattern matches more than expected)"
+    ]
+   ],
+   "choose_a": "You know exactly which PID to stop.",
+   "choose_b": "You need to stop several workers of one app, after previewing with pgrep.",
+   "caution": "pkill -f and killall can match unrelated processes. On Solaris-like systems killall kills everything. Always preview with `pgrep -a`, and try SIGTERM before `-9`.",
+   "risk": "high"
+  },
+  {
+   "id": "docker-vs-podman",
+   "a": "docker",
+   "b": "podman",
+   "title": "docker vs podman",
+   "intro": "Podman is a daemonless, rootless-by-default, Docker-compatible container engine.",
+   "rows": [
+    [
+     "Daemon",
+     "Yes (dockerd)",
+     "No"
+    ],
+    [
+     "Rootless by default",
+     "No",
+     "Yes"
+    ],
+    [
+     "CLI compatibility",
+     "-",
+     "alias docker=podman"
+    ],
+    [
+     "Pods concept",
+     "No",
+     "Yes (kube-like)"
+    ]
+   ],
+   "choose_a": "Existing Docker tooling/Compose workflows.",
+   "choose_b": "Rootless/security-sensitive hosts, RHEL systems, systemd integration.",
+   "caution": "Mounting / or the container socket, or running --privileged, gives the container control of the host in both engines.",
+   "risk": "high"
+  },
+  {
+   "id": "curl-vs-wget",
+   "a": "curl",
+   "b": "wget",
+   "title": "curl vs wget",
+   "intro": "curl is a flexible request tool; wget is a download tool with recursion.",
+   "rows": [
+    [
+     "Best at",
+     "APIs, headers, many protocols",
+     "Downloading files / mirroring"
+    ],
+    [
+     "Recursive download",
+     "No",
+     "Yes (-r)"
+    ],
+    [
+     "Resume",
+     "-C -",
+     "-c"
+    ],
+    [
+     "Output default",
+     "stdout",
+     "file"
+    ]
+   ],
+   "choose_a": "API calls, debugging HTTP, scripts.",
+   "choose_b": "Downloading files and whole sites.",
+   "caution": "`curl … | sudo bash` runs unreviewed remote code as root. Download, read, then execute. -k/--no-check-certificate disables TLS verification.",
+   "risk": "high"
+  },
+  {
+   "id": "cron-vs-systemd-timers",
+   "a": "cron",
+   "b": "systemd timers",
+   "title": "cron vs systemd timers",
+   "intro": "Two ways to schedule jobs.",
+   "rows": [
+    [
+     "Logging",
+     "Mail / custom",
+     "journalctl"
+    ],
+    [
+     "Missed runs",
+     "Skipped",
+     "Persistent=true catches up"
+    ],
+    [
+     "Dependencies",
+     "None",
+     "Full systemd dependencies"
+    ],
+    [
+     "Syntax",
+     "5-field crontab",
+     "OnCalendar="
+    ]
+   ],
+   "choose_a": "Simple user schedules.",
+   "choose_b": "Services needing logs, dependencies and catch-up.",
+   "caution": "`crontab -r` deletes your whole crontab with no confirmation — back it up with `crontab -l > backup`.",
+   "risk": "medium"
+  },
+  {
+   "id": "ss-vs-netstat",
+   "a": "ss",
+   "b": "netstat",
+   "title": "ss vs netstat",
+   "intro": "ss is the modern socket tool; netstat is deprecated (net-tools).",
+   "rows": [
+    [
+     "Speed",
+     "Fast (netlink)",
+     "Slower (/proc)"
+    ],
+    [
+     "Installed by default",
+     "Yes (iproute2)",
+     "Often no"
+    ],
+    [
+     "Typical",
+     "ss -tulnp",
+     "netstat -tulnp"
+    ]
+   ],
+   "choose_a": "Always, on modern systems.",
+   "choose_b": "Only for old systems without iproute2.",
+   "caution": "Read-only commands, but -p output shows process names; on shared hosts remember that logs may contain sensitive info.",
+   "risk": "low"
+  },
+  {
+   "id": "git-merge-vs-git-rebase",
+   "a": "git merge",
+   "b": "git rebase",
+   "title": "git merge vs git rebase",
+   "intro": "Two ways to integrate branches.",
+   "rows": [
+    [
+     "History",
+     "Preserves branch shape (merge commit)",
+     "Linear, rewritten commits"
+    ],
+    [
+     "Rewrites commits",
+     "No",
+     "Yes"
+    ],
+    [
+     "Safe on shared branches",
+     "Yes",
+     "No"
+    ],
+    [
+     "Conflict resolution",
+     "Once",
+     "Per commit"
+    ]
+   ],
+   "choose_a": "Shared branches, preserving context.",
+   "choose_b": "Tidying your own local branch before opening a PR.",
+   "caution": "Rebasing commits that others already pulled rewrites shared history and forces force-pushes. Use `--force-with-lease`, never on main.",
+   "risk": "high"
+  },
+  {
+   "id": "kubectl-apply-vs-kubectl-create",
+   "a": "kubectl apply",
+   "b": "kubectl create",
+   "title": "kubectl apply vs create vs replace",
+   "intro": "Declarative vs imperative object management.",
+   "rows": [
+    [
+     "Idempotent",
+     "Yes",
+     "No (fails if exists)"
+    ],
+    [
+     "Updates existing",
+     "Yes (3-way merge)",
+     "No"
+    ],
+    [
+     "replace",
+     "—",
+     "Overwrites the object; --force deletes and recreates"
+    ]
+   ],
+   "choose_a": "Declarative, repeatable deployments.",
+   "choose_b": "Creating one object that must not already exist.",
+   "caution": "`kubectl replace --force` deletes then recreates objects — downtime. Run `kubectl diff -f` and `--dry-run=server` before apply on production.",
+   "risk": "high"
+  },
+  {
+   "id": "tar-vs-zip",
+   "a": "tar",
+   "b": "zip",
+   "title": "tar vs zip",
+   "intro": "tar bundles files; compression is separate (gz/xz/zst). zip does both and stores per-file.",
+   "rows": [
+    [
+     "Preserves Unix permissions/owners",
+     "Yes",
+     "Limited"
+    ],
+    [
+     "Random access to one file",
+     "Slow (stream)",
+     "Fast"
+    ],
+    [
+     "Cross-platform",
+     "Unix-first",
+     "Everywhere"
+    ]
+   ],
+   "choose_a": "Backups, Unix permissions, streaming.",
+   "choose_b": "Sharing with Windows/macOS users.",
+   "caution": "Extracting archives from untrusted sources can overwrite files via `../` paths; list first with `tar -tf`. `tar -c` with a wrong target order can overwrite your source archive.",
+   "risk": "medium"
+  },
+  {
+   "id": "grep-vs-ripgrep-(rg)",
+   "a": "grep",
+   "b": "ripgrep (rg)",
+   "title": "grep vs ripgrep",
+   "intro": "rg is a much faster recursive search that respects .gitignore.",
+   "rows": [
+    [
+     "Speed on repos",
+     "Slower",
+     "Much faster"
+    ],
+    [
+     "Respects .gitignore",
+     "No",
+     "Yes"
+    ],
+    [
+     "Available everywhere",
+     "Yes",
+     "Install needed"
+    ]
+   ],
+   "choose_a": "Scripts needing POSIX portability.",
+   "choose_b": "Interactive code search.",
+   "caution": "Both are read-only. `xargs`/`sed -i` pipelines fed by grep are not — check the matches first.",
+   "risk": "low"
+  },
+  {
+   "id": "find-vs-fd",
+   "a": "find",
+   "b": "fd",
+   "title": "find vs fd",
+   "intro": "fd is a friendlier, faster alternative to find.",
+   "rows": [
+    [
+     "Syntax",
+     "Verbose, powerful",
+     "Simple, smart defaults"
+    ],
+    [
+     "Ignores .git/.gitignore",
+     "No",
+     "Yes"
+    ],
+    [
+     "Execute",
+     "-exec / -delete",
+     "-x / -X"
+    ]
+   ],
+   "choose_a": "Portable scripts, complex predicates.",
+   "choose_b": "Interactive searching.",
+   "caution": "`find … -delete` and `-exec rm` are irreversible and order-sensitive (`-delete` before `-name` deletes everything). Run with `-print` first.",
+   "risk": "high"
+  },
+  {
+   "id": "ufw-vs-firewalld",
+   "a": "ufw",
+   "b": "firewalld",
+   "title": "ufw vs firewalld",
+   "intro": "Front-ends for netfilter on Ubuntu (ufw) and RHEL (firewalld).",
+   "rows": [
+    [
+     "Default on",
+     "Ubuntu",
+     "RHEL/Fedora"
+    ],
+    [
+     "Model",
+     "Simple allow/deny rules",
+     "Zones + services"
+    ],
+    [
+     "Runtime vs permanent",
+     "Always saved",
+     "--permanent flag"
+    ]
+   ],
+   "choose_a": "Single-host simple rules.",
+   "choose_b": "Multi-zone servers and RHEL.",
+   "caution": "Enabling a default-deny firewall before allowing SSH locks you out. Allow ssh first (`ufw allow OpenSSH`).",
+   "risk": "critical"
+  },
+  {
+   "id": "top-vs-htop",
+   "a": "top",
+   "b": "htop",
+   "title": "top vs htop vs btop",
+   "intro": "Interactive process viewers.",
+   "rows": [
+    [
+     "Installed by default",
+     "Yes",
+     "Usually no"
+    ],
+    [
+     "Mouse, tree, filtering",
+     "Limited",
+     "Yes"
+    ],
+    [
+     "Kill from UI",
+     "k",
+     "F9"
+    ]
+   ],
+   "choose_a": "Minimal systems.",
+   "choose_b": "Daily use.",
+   "caution": "Killing a process from the UI sends a signal immediately; confirm the PID and name. Never kill PID 1 or system daemons on a production host.",
+   "risk": "medium"
+  },
+  {
+   "id": "systemctl-restart-vs-systemctl-reload",
+   "a": "systemctl restart",
+   "b": "systemctl reload",
+   "title": "restart vs reload",
+   "intro": "restart stops and starts; reload asks the service to re-read config.",
+   "rows": [
+    [
+     "Drops connections",
+     "Yes",
+     "Usually no"
+    ],
+    [
+     "Needs support",
+     "No",
+     "Service must implement reload"
+    ],
+    [
+     "Config error effect",
+     "Service may not come back",
+     "Old config keeps running"
+    ]
+   ],
+   "choose_a": "Binary/unit file changes.",
+   "choose_b": "Config-only changes on live services (after config test).",
+   "caution": "Always validate first (`nginx -t`, `sshd -t`). Restarting sshd or a production service can lock you out or drop traffic.",
+   "risk": "high"
+  },
+  {
+   "id": "rm-vs-trash-cli",
+   "a": "rm",
+   "b": "trash-cli",
+   "title": "rm vs trash-put",
+   "intro": "rm deletes permanently; trash-put moves to the trash.",
+   "rows": [
+    [
+     "Recoverable",
+     "No",
+     "Yes"
+    ],
+    [
+     "Speed on huge trees",
+     "Fast",
+     "Slower"
+    ],
+    [
+     "Works on servers",
+     "Yes",
+     "Install needed"
+    ]
+   ],
+   "choose_a": "Scripts, build dirs.",
+   "choose_b": "Interactive deletes on a workstation.",
+   "caution": "rm -rf has no undo. Never run it with unquoted variables (`rm -rf $DIR/`) — an empty variable can delete /. Use `set -u` and `${DIR:?}`.",
+   "risk": "critical"
+  }
+ ]
+}

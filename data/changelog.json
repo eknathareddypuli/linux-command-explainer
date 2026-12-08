@@ -1,0 +1,33 @@
+[
+ {
+  "date": "2026-12-08",
+  "title": "79 more commands",
+  "items": [
+   "New entries across storage, boot/kernel, SELinux, Vault/SOPS/cosign, Docker, Git, PostgreSQL, MongoDB and Kubernetes distributions (k3s, microk8s, oc).",
+   "Every medium/high entry carries cautions; high-risk ones have safer alternatives and translated summaries."
+  ]
+ },
+ {
+  "date": "2026-12-08",
+  "title": "Safety-first release",
+  "items": [
+   "Error explainer: paste an error, get likely causes, diagnostic commands and fixes with cautions.",
+   "Blast-radius view for every analysed command.",
+   "Compare pages (rsync vs scp, iptables vs nftables, ...).",
+   "Shell guard: warns before dangerous commands in bash and zsh.",
+   "Spot the danger: a quiz game.",
+   "Telugu, Hindi, Tamil and Kannada interface and command summaries.",
+   "Installable offline app (PWA).",
+   "Command palette (Ctrl+K), share image, printable cheat sheets and guides."
+  ]
+ },
+ {
+  "date": "2026-11-01",
+  "title": "Per-command pages and reverse mode",
+  "items": [
+   "A page for every command with graphical breakdown.",
+   "Describe what you want and get a command.",
+   "Pipe and chain analysis with safer alternatives and production warnings."
+  ]
+ }
+]

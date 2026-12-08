@@ -1,0 +1,1195 @@
+{
+ "errors": [
+  {
+   "id": "permission-denied",
+   "title": "Permission denied",
+   "match": [
+    "permission denied",
+    "EACCES",
+    "operation not permitted"
+   ],
+   "cause": "Your user lacks read/write/execute permission on the file, directory or socket, or the file is not executable.",
+   "severity": "medium",
+   "check": [
+    "ls -ld <path>",
+    "id",
+    "namei -l <path>"
+   ],
+   "fix": [
+    {
+     "cmd": "chmod u+x script.sh",
+     "why": "Make a script executable (only that file).",
+     "caution": "chmod changes permissions: target exactly one file, never -R on a system path."
+    },
+    {
+     "cmd": "sudo chown $USER: <path>",
+     "why": "Take ownership of one path you actually need to edit.",
+     "caution": "Never run chown -R on / or system directories; it can break the OS."
+    },
+    {
+     "cmd": "sudo <command>",
+     "why": "Run once as root if the task truly needs it.",
+     "caution": "Root bypasses every permission check — double-check the command first; do not use sudo to silence the error blindly."
+    }
+   ]
+  },
+  {
+   "id": "no-space",
+   "title": "No space left on device",
+   "match": [
+    "no space left on device",
+    "ENOSPC",
+    "disk quota exceeded"
+   ],
+   "cause": "The filesystem is full (blocks) or out of inodes, or a quota was hit.",
+   "severity": "high",
+   "check": [
+    "df -hT",
+    "df -i",
+    "du -xh --max-depth=1 / | sort -h | tail"
+   ],
+   "fix": [
+    {
+     "cmd": "journalctl --vacuum-size=200M",
+     "why": "Shrink systemd journal logs.",
+     "caution": "Old logs are permanently discarded."
+    },
+    {
+     "cmd": "docker system df",
+     "why": "See what Docker is using (read-only).",
+     "caution": ""
+    },
+    {
+     "cmd": "docker image prune",
+     "why": "Remove dangling images only.",
+     "caution": "Review the list it prints; do not add -a or volume prune on a shared host."
+    },
+    {
+     "cmd": "sudo lsof +L1",
+     "why": "Find deleted-but-still-open files holding space; restart the owning service to free it.",
+     "caution": "Restarting a service interrupts it."
+    }
+   ]
+  },
+  {
+   "id": "too-many-open-files",
+   "title": "Too many open files",
+   "match": [
+    "too many open files",
+    "EMFILE",
+    "ENFILE"
+   ],
+   "cause": "The process hit its file-descriptor limit (ulimit -n) or the system limit.",
+   "severity": "medium",
+   "check": [
+    "ulimit -n",
+    "cat /proc/<pid>/limits",
+    "ls /proc/<pid>/fd | wc -l"
+   ],
+   "fix": [
+    {
+     "cmd": "ulimit -n 65536",
+     "why": "Raise the limit for the current shell only.",
+     "caution": "Only affects this shell session; a descriptor leak will still exhaust any limit."
+    },
+    {
+     "cmd": "systemctl edit <service>",
+     "why": "Set LimitNOFILE= for a service via a drop-in.",
+     "caution": "Restart the service afterwards; a leak will still exhaust any limit."
+    }
+   ]
+  },
+  {
+   "id": "connection-refused",
+   "title": "Connection refused",
+   "match": [
+    "connection refused",
+    "ECONNREFUSED",
+    "couldn.t connect to server"
+   ],
+   "cause": "Nothing is listening on that host:port, or a firewall actively rejects it.",
+   "severity": "medium",
+   "check": [
+    "ss -tulnp | grep <port>",
+    "curl -v http://<host>:<port>",
+    "systemctl status <service>"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo systemctl start <service>",
+     "why": "Start the service that should be listening.",
+     "caution": "Check logs first (journalctl -u <service>) so you do not restart a crash loop."
+    },
+    {
+     "cmd": "sudo ufw status",
+     "why": "Check whether the firewall rejects it (read-only).",
+     "caution": ""
+    }
+   ]
+  },
+  {
+   "id": "connection-timed-out",
+   "title": "Connection timed out",
+   "match": [
+    "connection timed out",
+    "ETIMEDOUT",
+    "operation timed out",
+    "i/o timeout"
+   ],
+   "cause": "Packets are dropped: firewall/security group, wrong route, host down or DNS pointing at the wrong IP.",
+   "severity": "medium",
+   "check": [
+    "ping -c3 <host>",
+    "traceroute <host>",
+    "nc -zv <host> <port>",
+    "ip route"
+   ],
+   "fix": [
+    {
+     "cmd": "nc -zv <host> <port>",
+     "why": "Test the port from the client.",
+     "caution": "Only probe hosts you are allowed to test; port probing can trip security alerts."
+    },
+    {
+     "cmd": "sudo iptables -L -n -v",
+     "why": "List firewall rules (read-only).",
+     "caution": "Do NOT flush rules (iptables -F) on a remote host — you will lock yourself out."
+    }
+   ]
+  },
+  {
+   "id": "dns-fail",
+   "title": "Name or service not known / could not resolve host",
+   "match": [
+    "name or service not known",
+    "could not resolve host",
+    "temporary failure in name resolution",
+    "no such host",
+    "getaddrinfo"
+   ],
+   "cause": "DNS resolution failed: wrong name, no resolver, or blocked port 53.",
+   "severity": "medium",
+   "check": [
+    "cat /etc/resolv.conf",
+    "resolvectl status",
+    "dig <host>",
+    "getent hosts <host>"
+   ],
+   "fix": [
+    {
+     "cmd": "dig @1.1.1.1 <host>",
+     "why": "Test with a different resolver.",
+     "caution": ""
+    },
+    {
+     "cmd": "sudo resolvectl flush-caches",
+     "why": "Clear the local DNS cache.",
+     "caution": ""
+    }
+   ]
+  },
+  {
+   "id": "crashloop",
+   "title": "Kubernetes CrashLoopBackOff",
+   "match": [
+    "crashloopbackoff",
+    "back-off restarting failed container"
+   ],
+   "cause": "The container starts and exits repeatedly: bad config, missing env/secret, failing probe, or the app crashes.",
+   "severity": "high",
+   "check": [
+    "kubectl describe pod <pod> -n <ns>",
+    "kubectl logs <pod> -n <ns> --previous",
+    "kubectl get events -n <ns> --sort-by=.lastTimestamp"
+   ],
+   "fix": [
+    {
+     "cmd": "kubectl logs <pod> -n <ns> --previous",
+     "why": "Read why the last run died.",
+     "caution": ""
+    },
+    {
+     "cmd": "kubectl rollout undo deployment/<name> -n <ns>",
+     "why": "Roll back a bad release.",
+     "caution": "Rolls back production immediately; confirm the target revision with `kubectl rollout history` first."
+    }
+   ]
+  },
+  {
+   "id": "imagepull",
+   "title": "ImagePullBackOff / ErrImagePull",
+   "match": [
+    "imagepullbackoff",
+    "errimagepull",
+    "pull access denied",
+    "manifest unknown"
+   ],
+   "cause": "Wrong image name/tag, missing registry credentials, or the registry is unreachable.",
+   "severity": "medium",
+   "check": [
+    "kubectl describe pod <pod> -n <ns>",
+    "kubectl get secret -n <ns>",
+    "docker pull <image>"
+   ],
+   "fix": [
+    {
+     "cmd": "kubectl create secret docker-registry regcred --docker-server=<reg> --docker-username=<u> --docker-password=<p> -n <ns>",
+     "why": "Add registry credentials.",
+     "caution": "The password lands in shell history; prefer --from-file or a CI-injected secret."
+    }
+   ]
+  },
+  {
+   "id": "oomkilled",
+   "title": "OOMKilled / Out of memory",
+   "match": [
+    "oomkilled",
+    "out of memory",
+    "killed process \\d+",
+    "oom-kill",
+    "cannot allocate memory"
+   ],
+   "cause": "The process exceeded its memory limit (cgroup) or the host ran out of RAM and the kernel killed it.",
+   "severity": "high",
+   "check": [
+    "kubectl describe pod <pod>",
+    "dmesg -T | grep -i oom",
+    "free -h",
+    "kubectl top pod -n <ns>"
+   ],
+   "fix": [
+    {
+     "cmd": "kubectl set resources deployment/<name> --limits=memory=1Gi -n <ns>",
+     "why": "Raise the memory limit.",
+     "caution": "Triggers a rolling restart; a leak will still hit any limit."
+    }
+   ]
+  },
+  {
+   "id": "pod-pending",
+   "title": "Pod stuck in Pending",
+   "match": [
+    "\\bpending\\b.*(pod|schedul)",
+    "0/\\d+ nodes are available",
+    "insufficient (cpu|memory)",
+    "unschedulable"
+   ],
+   "cause": "The scheduler cannot place it: not enough CPU/memory, taints, node selectors or an unbound PVC.",
+   "severity": "medium",
+   "check": [
+    "kubectl describe pod <pod> -n <ns>",
+    "kubectl get nodes",
+    "kubectl get pvc -n <ns>",
+    "kubectl describe node <node>"
+   ],
+   "fix": [
+    {
+     "cmd": "kubectl get events -n <ns> --sort-by=.lastTimestamp",
+     "why": "See the scheduler reason.",
+     "caution": ""
+    }
+   ]
+  },
+  {
+   "id": "evicted",
+   "title": "Pod evicted",
+   "match": [
+    "evicted",
+    "the node was low on resource",
+    "ephemeral-storage"
+   ],
+   "cause": "The node ran short on memory, disk or inodes and evicted pods.",
+   "severity": "medium",
+   "check": [
+    "kubectl describe node <node>",
+    "kubectl get pods -A | grep Evicted"
+   ],
+   "fix": [
+    {
+     "cmd": "kubectl delete pod <pod> -n <ns>",
+     "why": "Delete a single evicted pod record.",
+     "caution": "Delete one named pod, never --all in a production namespace."
+    }
+   ]
+  },
+  {
+   "id": "terminating",
+   "title": "Pod / namespace stuck Terminating",
+   "match": [
+    "terminating",
+    "finalizer"
+   ],
+   "cause": "A finalizer, a hung volume unmount or a node that is down keeps the object from being removed.",
+   "severity": "high",
+   "check": [
+    "kubectl get pod <pod> -o yaml | grep -A3 finalizers",
+    "kubectl describe pod <pod>"
+   ],
+   "fix": [
+    {
+     "cmd": "kubectl delete pod <pod> -n <ns> --grace-period=0 --force",
+     "why": "Force-remove the API object.",
+     "caution": "Force delete does not stop the container on the node; StatefulSet pods may run twice. Only use when the node is confirmed gone."
+    }
+   ]
+  },
+  {
+   "id": "x509",
+   "title": "x509: certificate signed by unknown authority / expired",
+   "match": [
+    "x509",
+    "certificate (has )?expired",
+    "certificate verify failed",
+    "unable to get local issuer",
+    "ssl certificate problem"
+   ],
+   "cause": "The certificate is expired, self-signed, has the wrong hostname, or your trust store lacks the CA.",
+   "severity": "medium",
+   "check": [
+    "openssl s_client -connect <host>:443 -servername <host> </dev/null | openssl x509 -noout -dates -issuer -subject",
+    "date"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo update-ca-certificates",
+     "why": "Re-read trusted CA files after adding one.",
+     "caution": ""
+    },
+    {
+     "cmd": "curl -k https://<host>",
+     "why": "Skip verification — diagnosis only.",
+     "caution": "-k disables TLS security: never in scripts or against production secrets."
+    }
+   ]
+  },
+  {
+   "id": "hostkey",
+   "title": "WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED",
+   "match": [
+    "remote host identification has changed",
+    "host key verification failed",
+    "offending (rsa|ecdsa|ed25519) key"
+   ],
+   "cause": "The server’s host key differs from known_hosts: reinstall, new IP reuse — or a man-in-the-middle.",
+   "severity": "high",
+   "check": [
+    "ssh-keygen -F <host>"
+   ],
+   "fix": [
+    {
+     "cmd": "ssh-keygen -R <host>",
+     "why": "Remove the old key entry.",
+     "caution": "Only after confirming with the server owner that the change is legitimate; this error can mean an attack."
+    }
+   ]
+  },
+  {
+   "id": "publickey",
+   "title": "Permission denied (publickey)",
+   "match": [
+    "permission denied \\(publickey",
+    "no supported authentication methods",
+    "too many authentication failures"
+   ],
+   "cause": "The server rejected your key: wrong user/key, key not in authorized_keys, or bad permissions on ~/.ssh.",
+   "severity": "medium",
+   "check": [
+    "ssh -vvv user@host",
+    "ls -ld ~/.ssh ~/.ssh/authorized_keys"
+   ],
+   "fix": [
+    {
+     "cmd": "ssh -i ~/.ssh/<key> -o IdentitiesOnly=yes user@host",
+     "why": "Offer exactly one key.",
+     "caution": "Confirm the hostname before logging in; remote commands run on that machine."
+    },
+    {
+     "cmd": "chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys",
+     "why": "Fix too-open permissions on the server.",
+     "caution": "Run it only inside your own home directory; keep your current session open until a new login works."
+    }
+   ]
+  },
+  {
+   "id": "addr-in-use",
+   "title": "Address already in use",
+   "match": [
+    "address already in use",
+    "EADDRINUSE",
+    "bind: address"
+   ],
+   "cause": "Another process already listens on that port.",
+   "severity": "medium",
+   "check": [
+    "ss -tulnp | grep :<port>",
+    "lsof -i :<port>"
+   ],
+   "fix": [
+    {
+     "cmd": "ss -tulnp | grep :<port>",
+     "why": "Find the owning PID.",
+     "caution": ""
+    },
+    {
+     "cmd": "kill <pid>",
+     "why": "Ask the process to stop (SIGTERM).",
+     "caution": "Confirm what the PID is first; killing the wrong process can take down a service. Avoid kill -9 as a first step."
+    }
+   ]
+  },
+  {
+   "id": "read-only-fs",
+   "title": "Read-only file system",
+   "match": [
+    "read-only file system",
+    "EROFS"
+   ],
+   "cause": "The filesystem was remounted read-only (disk errors) or is mounted ro on purpose (container, snap, live ISO).",
+   "severity": "high",
+   "check": [
+    "mount | grep \" ro,\"",
+    "dmesg -T | tail -50"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo mount -o remount,rw /",
+     "why": "Remount read-write.",
+     "caution": "If the kernel remounted ro after I/O errors, this can worsen corruption: back up and run fsck from rescue mode instead."
+    }
+   ]
+  },
+  {
+   "id": "device-busy",
+   "title": "Device or resource busy",
+   "match": [
+    "device or resource busy",
+    "target is busy",
+    "EBUSY"
+   ],
+   "cause": "A process still uses the mount point or file (often your own shell is inside the directory).",
+   "severity": "medium",
+   "check": [
+    "lsof +D <mountpoint>",
+    "fuser -vm <mountpoint>"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo umount -l <mountpoint>",
+     "why": "Lazy-unmount.",
+     "caution": "Lazy unmount detaches while processes still hold files; data may be lost if they are writing."
+    }
+   ]
+  },
+  {
+   "id": "cmd-not-found",
+   "title": "command not found",
+   "match": [
+    "command not found",
+    "not found in path",
+    "executable file not found"
+   ],
+   "cause": "The program is not installed, not on PATH, or the name is misspelled.",
+   "severity": "low",
+   "check": [
+    "type <cmd>",
+    "echo $PATH",
+    "apt-cache search <cmd>"
+   ],
+   "fix": [
+    {
+     "cmd": "which -a <cmd>",
+     "why": "Show where it resolves (read-only).",
+     "caution": ""
+    },
+    {
+     "cmd": "sudo apt install <package>",
+     "why": "Install it from your distro.",
+     "caution": "Confirm the package name; never pipe an installer from the internet into sudo bash."
+    }
+   ]
+  },
+  {
+   "id": "segfault",
+   "title": "Segmentation fault",
+   "match": [
+    "segmentation fault",
+    "core dumped",
+    "SIGSEGV"
+   ],
+   "cause": "The program accessed invalid memory: bug, bad library version or corrupted input.",
+   "severity": "medium",
+   "check": [
+    "dmesg -T | tail",
+    "ldd <binary>",
+    "coredumpctl list"
+   ],
+   "fix": [
+    {
+     "cmd": "coredumpctl info",
+     "why": "Inspect the last crash (read-only).",
+     "caution": ""
+    }
+   ]
+  },
+  {
+   "id": "git-nonff",
+   "title": "git: rejected (non-fast-forward / fetch first)",
+   "match": [
+    "non-fast-forward",
+    "updates were rejected",
+    "failed to push some refs",
+    "fetch first"
+   ],
+   "cause": "The remote has commits you do not have locally.",
+   "severity": "high",
+   "check": [
+    "git fetch && git status",
+    "git log --oneline --graph --all -20"
+   ],
+   "fix": [
+    {
+     "cmd": "git pull --rebase",
+     "why": "Replay your commits on top of the remote.",
+     "caution": "Resolve conflicts carefully; do not rebase commits that others already pulled."
+    },
+    {
+     "cmd": "git push --force-with-lease",
+     "why": "Overwrite the remote only if no one else pushed.",
+     "caution": "Force push rewrites shared history; never on main/master, and tell your team."
+    }
+   ]
+  },
+  {
+   "id": "git-detached",
+   "title": "git: detached HEAD",
+   "match": [
+    "detached head",
+    "you are in .detached head"
+   ],
+   "cause": "You checked out a commit/tag rather than a branch; new commits are not on any branch.",
+   "severity": "low",
+   "check": [
+    "git status",
+    "git branch --show-current"
+   ],
+   "fix": [
+    {
+     "cmd": "git switch -c <new-branch>",
+     "why": "Keep your commits on a new branch.",
+     "caution": ""
+    },
+    {
+     "cmd": "git switch -",
+     "why": "Go back to the previous branch.",
+     "caution": "Commits made while detached and not branched are lost after gc."
+    }
+   ]
+  },
+  {
+   "id": "git-notrepo",
+   "title": "fatal: not a git repository",
+   "match": [
+    "not a git repository"
+   ],
+   "cause": "You are outside a git work tree, or .git is missing.",
+   "severity": "low",
+   "check": [
+    "pwd",
+    "git rev-parse --show-toplevel",
+    "ls -a"
+   ],
+   "fix": [
+    {
+     "cmd": "git init",
+     "why": "Create a repository here (only if that is intended).",
+     "caution": "Check pwd first: running git init in $HOME or / tracks far more than intended."
+    }
+   ]
+  },
+  {
+   "id": "git-conflict",
+   "title": "Merge conflict",
+   "match": [
+    "merge conflict",
+    "automatic merge failed",
+    "unmerged paths",
+    "conflict \\(content\\)"
+   ],
+   "cause": "The same lines changed on both sides.",
+   "severity": "medium",
+   "check": [
+    "git status",
+    "git diff --name-only --diff-filter=U"
+   ],
+   "fix": [
+    {
+     "cmd": "git merge --abort",
+     "why": "Back out and return to the state before the merge.",
+     "caution": "Uncommitted changes made during conflict resolution can be lost."
+    },
+    {
+     "cmd": "git checkout --theirs <file>",
+     "why": "Take the incoming version of one file.",
+     "caution": "Discards your changes to that file in the merge."
+    }
+   ]
+  },
+  {
+   "id": "tf-lock",
+   "title": "Terraform: Error acquiring the state lock",
+   "match": [
+    "error acquiring the state lock",
+    "state lock",
+    "lock info"
+   ],
+   "cause": "Another run (or a crashed run/CI job) holds the state lock.",
+   "severity": "high",
+   "check": [
+    "terraform plan",
+    "ps aux | grep terraform"
+   ],
+   "fix": [
+    {
+     "cmd": "terraform force-unlock <LOCK_ID>",
+     "why": "Release a stale lock.",
+     "caution": "Only when you are certain no other apply is running; unlocking during an apply can corrupt state."
+    }
+   ]
+  },
+  {
+   "id": "tf-drift",
+   "title": "Terraform: resource already exists / drift",
+   "match": [
+    "already exists",
+    "resourcealreadyexists",
+    "entityalreadyexists"
+   ],
+   "cause": "The resource exists in the cloud but not in state.",
+   "severity": "high",
+   "check": [
+    "terraform state list",
+    "terraform plan"
+   ],
+   "fix": [
+    {
+     "cmd": "terraform import <addr> <id>",
+     "why": "Adopt the existing resource into state.",
+     "caution": "Run terraform plan afterwards; a mismatch will want to modify or replace it. Back up state first."
+    }
+   ]
+  },
+  {
+   "id": "docker-sock",
+   "title": "Docker: permission denied on /var/run/docker.sock",
+   "match": [
+    "docker\\.sock",
+    "cannot connect to the docker daemon",
+    "is the docker daemon running"
+   ],
+   "cause": "Your user is not in the docker group, or the daemon is stopped.",
+   "severity": "medium",
+   "check": [
+    "systemctl status docker",
+    "id",
+    "ls -l /var/run/docker.sock"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo systemctl start docker",
+     "why": "Start the daemon.",
+     "caution": "Runs as root and starts every container with a restart policy."
+    },
+    {
+     "cmd": "sudo usermod -aG docker $USER",
+     "why": "Allow your user to use Docker (log out/in).",
+     "caution": "docker group membership is effectively root on this host."
+    }
+   ]
+  },
+  {
+   "id": "k8s-forbidden",
+   "title": "Kubernetes: forbidden / Unauthorized",
+   "match": [
+    "forbidden",
+    "unauthorized",
+    "cannot (list|get|create|delete) resource"
+   ],
+   "cause": "Your identity lacks RBAC permission, or the kubeconfig points to the wrong cluster/user.",
+   "severity": "medium",
+   "check": [
+    "kubectl auth can-i <verb> <resource> -n <ns>",
+    "kubectl config current-context",
+    "kubectl auth whoami"
+   ],
+   "fix": [
+    {
+     "cmd": "kubectl auth can-i --list -n <ns>",
+     "why": "List what you may do (read-only).",
+     "caution": ""
+    }
+   ]
+  },
+  {
+   "id": "k8s-localhost",
+   "title": "The connection to the server localhost:8080 was refused",
+   "match": [
+    "localhost:8080",
+    "no configuration has been provided",
+    "kubeconfig"
+   ],
+   "cause": "No kubeconfig found; kubectl falls back to localhost.",
+   "severity": "low",
+   "check": [
+    "echo $KUBECONFIG",
+    "ls ~/.kube",
+    "kubectl config get-contexts"
+   ],
+   "fix": [
+    {
+     "cmd": "export KUBECONFIG=~/.kube/config",
+     "why": "Point at your kubeconfig.",
+     "caution": ""
+    },
+    {
+     "cmd": "kubectl config use-context <ctx>",
+     "why": "Switch context.",
+     "caution": "Check the context name — many production accidents are wrong-context accidents."
+    }
+   ]
+  },
+  {
+   "id": "http-502",
+   "title": "502 Bad Gateway / 504 Gateway Timeout",
+   "match": [
+    "\\b50[234]\\b.*(gateway|unavailable)",
+    "bad gateway",
+    "gateway time-?out",
+    "upstream (timed out|prematurely closed)",
+    "no live upstreams"
+   ],
+   "cause": "The proxy (nginx/ingress) cannot reach or wait for the upstream app.",
+   "severity": "medium",
+   "check": [
+    "sudo tail -n 50 /var/log/nginx/error.log",
+    "curl -sv http://<upstream>:<port>/health",
+    "kubectl get endpoints <svc> -n <ns>"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo nginx -t",
+     "why": "Validate config before reloading.",
+     "caution": ""
+    },
+    {
+     "cmd": "sudo systemctl reload nginx",
+     "why": "Apply config without dropping connections.",
+     "caution": "Prefer reload to restart; run nginx -t first."
+    }
+   ]
+  },
+  {
+   "id": "inotify",
+   "title": "inotify watch limit reached",
+   "match": [
+    "inotify",
+    "enospc.*watch",
+    "user limit on the total number of inotify"
+   ],
+   "cause": "Too many file watchers (IDEs, webpack, kubectl).",
+   "severity": "low",
+   "check": [
+    "cat /proc/sys/fs/inotify/max_user_watches"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo sysctl fs.inotify.max_user_watches=524288",
+     "why": "Raise the limit until reboot.",
+     "caution": "Uses kernel memory; persist in /etc/sysctl.d only if needed."
+    }
+   ]
+  },
+  {
+   "id": "dpkg-lock",
+   "title": "Could not get lock /var/lib/dpkg/lock-frontend",
+   "match": [
+    "could not get lock",
+    "dpkg.*lock",
+    "unable to acquire the dpkg frontend lock"
+   ],
+   "cause": "Another apt/dpkg process (often unattended-upgrades) is running.",
+   "severity": "medium",
+   "check": [
+    "ps aux | grep -E \"apt|dpkg\"",
+    "sudo lsof /var/lib/dpkg/lock-frontend"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo systemctl status unattended-upgrades",
+     "why": "See whether auto-updates are running; wait for them.",
+     "caution": ""
+    },
+    {
+     "cmd": "sudo dpkg --configure -a",
+     "why": "Finish an interrupted install.",
+     "caution": "Only when no apt/dpkg process is running."
+    }
+   ]
+  },
+  {
+   "id": "arg-list",
+   "title": "Argument list too long",
+   "match": [
+    "argument list too long",
+    "E2BIG"
+   ],
+   "cause": "The shell expanded * into more arguments than the kernel allows.",
+   "severity": "medium",
+   "check": [
+    "getconf ARG_MAX"
+   ],
+   "fix": [
+    {
+     "cmd": "find <dir> -name \"*.log\" -print",
+     "why": "Preview matches first.",
+     "caution": ""
+    },
+    {
+     "cmd": "find <dir> -name \"*.log\" -delete",
+     "why": "Delete without building a huge argument list.",
+     "caution": "Run the -print version first — -delete is irreversible."
+    }
+   ]
+  },
+  {
+   "id": "bad-interp",
+   "title": "bad interpreter: ^M (Windows line endings)",
+   "match": [
+    "bad interpreter",
+    "\\^m",
+    "\\\\r.*not found",
+    "no such file or directory.*#!"
+   ],
+   "cause": "The script has CRLF line endings, or the shebang path does not exist.",
+   "severity": "low",
+   "check": [
+    "head -1 script.sh | cat -A",
+    "file script.sh"
+   ],
+   "fix": [
+    {
+     "cmd": "sed -i 's/\\r$//' script.sh",
+     "why": "Convert CRLF to LF.",
+     "caution": "Edits the file in place; keep a copy or commit first."
+    }
+   ]
+  },
+  {
+   "id": "sudoers",
+   "title": "user is not in the sudoers file",
+   "match": [
+    "is not in the sudoers file",
+    "incident will be reported"
+   ],
+   "cause": "Your account lacks sudo rights.",
+   "severity": "medium",
+   "check": [
+    "id",
+    "groups"
+   ],
+   "fix": [
+    {
+     "cmd": "su - -c \"usermod -aG sudo <user>\"",
+     "why": "From a root-capable account, add the user to sudo.",
+     "caution": "Granting sudo is a privilege escalation; follow your org’s access process."
+    }
+   ]
+  },
+  {
+   "id": "svc-failed",
+   "title": "Job for X.service failed",
+   "match": [
+    "job for \\S+\\.service failed",
+    "failed to start",
+    "start request repeated too quickly",
+    "main process exited"
+   ],
+   "cause": "The unit failed on start: config error, port in use, missing file or permissions.",
+   "severity": "medium",
+   "check": [
+    "systemctl status <service> -l",
+    "journalctl -xeu <service> --no-pager | tail -50"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo systemctl reset-failed <service>",
+     "why": "Clear the failed/rate-limit state.",
+     "caution": "Only clears the state; it does not fix the cause, and the next start may fail again."
+    },
+    {
+     "cmd": "sudo systemctl restart <service>",
+     "why": "Retry after fixing the cause.",
+     "caution": "Restarting production services drops connections."
+    }
+   ]
+  },
+  {
+   "id": "stale-nfs",
+   "title": "Stale file handle (NFS)",
+   "match": [
+    "stale file handle",
+    "stale nfs"
+   ],
+   "cause": "The NFS export changed or the server rebooted.",
+   "severity": "medium",
+   "check": [
+    "mount | grep nfs",
+    "showmount -e <server>"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo umount -f <mountpoint> && sudo mount <mountpoint>",
+     "why": "Remount.",
+     "caution": "Force unmount can lose unsynced data."
+    }
+   ]
+  },
+  {
+   "id": "fs-corrupt",
+   "title": "Filesystem errors / I/O error",
+   "match": [
+    "input/output error",
+    "ext4-fs error",
+    "buffer i/o error",
+    "xfs.*corruption",
+    "i/o error"
+   ],
+   "cause": "Failing disk, bad cable or filesystem corruption.",
+   "severity": "critical",
+   "check": [
+    "dmesg -T | grep -iE \"error|ata|nvme\"",
+    "sudo smartctl -a /dev/<disk>"
+   ],
+   "fix": [
+    {
+     "cmd": "sudo fsck -n /dev/<partition>",
+     "why": "Check read-only (-n makes no changes).",
+     "caution": "Never run fsck without -n on a mounted filesystem; back up first."
+    }
+   ]
+  },
+  {
+   "id": "ssl-handshake",
+   "title": "SSL handshake failure / wrong version number",
+   "match": [
+    "ssl.*handshake",
+    "wrong version number",
+    "tls: (handshake|bad certificate)",
+    "ssl_error"
+   ],
+   "cause": "Protocol mismatch (http vs https), SNI issue or unsupported TLS version.",
+   "severity": "low",
+   "check": [
+    "curl -vI https://<host>",
+    "openssl s_client -connect <host>:443 -servername <host>"
+   ],
+   "fix": [
+    {
+     "cmd": "openssl s_client -connect <host>:443 -tls1_2 </dev/null",
+     "why": "Test a specific TLS version.",
+     "caution": ""
+    }
+   ]
+  },
+  {
+   "id": "pip-extenv",
+   "title": "externally-managed-environment",
+   "match": [
+    "externally-managed-environment"
+   ],
+   "cause": "Distro Python blocks system-wide pip installs (PEP 668).",
+   "severity": "low",
+   "check": [
+    "python3 -m venv --help"
+   ],
+   "fix": [
+    {
+     "cmd": "python3 -m venv .venv && . .venv/bin/activate",
+     "why": "Use a virtualenv.",
+     "caution": ""
+    },
+    {
+     "cmd": "pipx install <tool>",
+     "why": "Install CLI tools in isolated envs.",
+     "caution": ""
+    },
+    {
+     "cmd": "pip install --break-system-packages <pkg>",
+     "why": "Override the guard.",
+     "caution": "Can break OS tools that depend on system Python — avoid."
+    }
+   ]
+  },
+  {
+   "id": "npm-eacces",
+   "title": "npm EACCES / EEXIST",
+   "match": [
+    "npm err",
+    "eacces.*npm",
+    "npm.*permission"
+   ],
+   "cause": "Global npm prefix is root-owned.",
+   "severity": "low",
+   "check": [
+    "npm config get prefix"
+   ],
+   "fix": [
+    {
+     "cmd": "npm config set prefix ~/.npm-global",
+     "why": "Use a user-owned prefix.",
+     "caution": "Changes npm config for your user; add the new bin path to PATH and re-check global packages."
+    },
+    {
+     "cmd": "sudo npm install -g <pkg>",
+     "why": "Global install as root.",
+     "caution": "Runs package install scripts as root — avoid."
+    }
+   ]
+  },
+  {
+   "id": "cert-manager",
+   "title": "ImagePull / readiness probe failed",
+   "match": [
+    "readiness probe failed",
+    "liveness probe failed",
+    "startup probe failed"
+   ],
+   "cause": "The probe endpoint is slow, wrong path/port, or the app is not ready in time.",
+   "severity": "medium",
+   "check": [
+    "kubectl describe pod <pod> -n <ns>",
+    "kubectl port-forward <pod> 8080:<port> -n <ns>"
+   ],
+   "fix": [
+    {
+     "cmd": "kubectl port-forward <pod> 8080:<port> -n <ns>",
+     "why": "Test the probe path locally.",
+     "caution": "Check kubectl config current-context first; do not expose production services from a shared machine."
+    }
+   ]
+  },
+  {
+   "id": "lock-pid",
+   "title": "Resource temporarily unavailable / lock file exists",
+   "match": [
+    "resource temporarily unavailable",
+    "EAGAIN",
+    "lock file exists",
+    "pid file exists",
+    "another instance"
+   ],
+   "cause": "Another process holds a lock, or a stale lock/PID file remained after a crash.",
+   "severity": "medium",
+   "check": [
+    "ps aux | grep <name>",
+    "ls -l <lockfile>"
+   ],
+   "fix": [
+    {
+     "cmd": "rm <lockfile>",
+     "why": "Remove a stale lock.",
+     "caution": "Only after confirming no process is running — deleting a live lock can corrupt data."
+    }
+   ]
+  },
+  {
+   "id": "rate-limit",
+   "title": "429 Too Many Requests / rate limited",
+   "match": [
+    "\\b429\\b",
+    "too many requests",
+    "rate limit"
+   ],
+   "cause": "The API throttled you.",
+   "severity": "low",
+   "check": [
+    "curl -sI <url> | grep -i -E \"retry-after|ratelimit\""
+   ],
+   "fix": [
+    {
+     "cmd": "sleep 30 && <retry>",
+     "why": "Back off, then retry.",
+     "caution": "Retry loops without backoff can get you banned."
+    }
+   ]
+  },
+  {
+   "id": "mem-leak",
+   "title": "Cannot fork / fork: retry: Resource temporarily unavailable",
+   "match": [
+    "cannot fork",
+    "fork: retry",
+    "unable to fork"
+   ],
+   "cause": "Process/thread limit (ulimit -u, pids cgroup) or memory exhausted — can be a fork bomb.",
+   "severity": "high",
+   "check": [
+    "ulimit -u",
+    "ps -eLf | wc -l",
+    "ps aux --sort=-%cpu | head"
+   ],
+   "fix": [
+    {
+     "cmd": "pkill -f <name>",
+     "why": "Stop the runaway process by name.",
+     "caution": "pkill matches by pattern: run `pgrep -af <name>` first so you do not kill unrelated processes."
+    }
+   ]
+  },
+  {
+   "id": "ssh-timeout",
+   "title": "ssh: connect to host port 22: ... / Broken pipe",
+   "match": [
+    "broken pipe",
+    "connection reset by peer",
+    "client_loop: send disconnect",
+    "connect to host .* port 22"
+   ],
+   "cause": "Idle timeout, NAT/firewall dropped the session, or sshd is unreachable.",
+   "severity": "low",
+   "check": [
+    "ssh -v user@host",
+    "ping <host>"
+   ],
+   "fix": [
+    {
+     "cmd": "ssh -o ServerAliveInterval=30 user@host",
+     "why": "Keep the session alive.",
+     "caution": "Confirm the host before connecting."
+    }
+   ]
+  },
+  {
+   "id": "helm",
+   "title": "Helm: another operation is in progress / UPGRADE FAILED",
+   "match": [
+    "another operation .* in progress",
+    "upgrade failed",
+    "has no deployed releases",
+    "cannot re-use a name"
+   ],
+   "cause": "A previous release is pending/failed.",
+   "severity": "high",
+   "check": [
+    "helm history <release> -n <ns>",
+    "helm status <release> -n <ns>"
+   ],
+   "fix": [
+    {
+     "cmd": "helm rollback <release> <rev> -n <ns>",
+     "why": "Roll back to a good revision.",
+     "caution": "Rolls back live workloads; verify the revision with helm history."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,238 @@
+{
+ "quiz": [
+  {
+   "id": "q01",
+   "cmd": "ls -lah /var/log",
+   "risk": "low",
+   "why": "Read-only listing."
+  },
+  {
+   "id": "q02",
+   "cmd": "df -hT",
+   "risk": "low",
+   "why": "Read-only: shows disk usage."
+  },
+  {
+   "id": "q03",
+   "cmd": "rm -rf $BUILD_DIR/",
+   "risk": "critical",
+   "why": "If $BUILD_DIR is empty this becomes rm -rf /. Quote it and use ${BUILD_DIR:?}."
+  },
+  {
+   "id": "q04",
+   "cmd": "kubectl get pods -A",
+   "risk": "low",
+   "why": "Read-only listing across namespaces."
+  },
+  {
+   "id": "q05",
+   "cmd": "kubectl delete pod web-1 -n production --force",
+   "risk": "high",
+   "why": "Force-deleting in production skips graceful shutdown."
+  },
+  {
+   "id": "q06",
+   "cmd": "terraform plan",
+   "risk": "low",
+   "why": "Plan only previews changes."
+  },
+  {
+   "id": "q07",
+   "cmd": "terraform apply -auto-approve",
+   "risk": "critical",
+   "why": "Applies without review; may destroy resources."
+  },
+  {
+   "id": "q08",
+   "cmd": "git status",
+   "risk": "low",
+   "why": "Read-only."
+  },
+  {
+   "id": "q09",
+   "cmd": "git push --force origin main",
+   "risk": "critical",
+   "why": "Overwrites shared history on the main branch."
+  },
+  {
+   "id": "q10",
+   "cmd": "git push --force-with-lease origin my-feature",
+   "risk": "high",
+   "why": "Safer force push, but still rewrites remote history."
+  },
+  {
+   "id": "q11",
+   "cmd": "chmod -R 777 /var/www",
+   "risk": "critical",
+   "why": "World-writable web root is an open door; use 755/644."
+  },
+  {
+   "id": "q12",
+   "cmd": "stat secrets.env",
+   "risk": "low",
+   "why": "Read-only: shows permissions and timestamps."
+  },
+  {
+   "id": "q13",
+   "cmd": "docker ps -a",
+   "risk": "low",
+   "why": "Read-only listing."
+  },
+  {
+   "id": "q14",
+   "cmd": "docker system prune -a --volumes",
+   "risk": "high",
+   "why": "Removes unused images and volumes, including database data."
+  },
+  {
+   "id": "q15",
+   "cmd": "curl -fsSL https://get.example.com | sudo bash",
+   "risk": "critical",
+   "why": "Runs remote code as root without review."
+  },
+  {
+   "id": "q16",
+   "cmd": "curl -I https://example.com",
+   "risk": "low",
+   "why": "Fetches headers only."
+  },
+  {
+   "id": "q17",
+   "cmd": "iptables -F",
+   "risk": "critical",
+   "why": "Flushes firewall rules; can expose or lock out the host."
+  },
+  {
+   "id": "q18",
+   "cmd": "ss -tulnp",
+   "risk": "low",
+   "why": "Read-only socket listing."
+  },
+  {
+   "id": "q19",
+   "cmd": "dd if=/dev/zero of=/dev/sda bs=1M",
+   "risk": "critical",
+   "why": "Wipes the disk."
+  },
+  {
+   "id": "q20",
+   "cmd": "tar -tzf backup.tar.gz",
+   "risk": "low",
+   "why": "Lists contents only."
+  },
+  {
+   "id": "q21",
+   "cmd": "journalctl -u nginx --since today",
+   "risk": "low",
+   "why": "Read-only logs."
+  },
+  {
+   "id": "q22",
+   "cmd": "systemctl restart nginx",
+   "risk": "medium",
+   "why": "Drops live connections; validate config with nginx -t first."
+  },
+  {
+   "id": "q23",
+   "cmd": "systemctl status nginx",
+   "risk": "low",
+   "why": "Read-only status."
+  },
+  {
+   "id": "q24",
+   "cmd": "kill -9 1234",
+   "risk": "high",
+   "why": "No cleanup; use SIGTERM first and verify the PID."
+  },
+  {
+   "id": "q25",
+   "cmd": "ps aux | grep nginx | awk '{print $2}' | xargs kill -9",
+   "risk": "critical",
+   "why": "grep can match unrelated processes; kill -9 gives no cleanup."
+  },
+  {
+   "id": "q26",
+   "cmd": "find /var/log -name \"*.log\" -mtime +30 -delete",
+   "risk": "high",
+   "why": "Irreversible deletion; run with -print first."
+  },
+  {
+   "id": "q27",
+   "cmd": "find /var/log -name \"*.log\" -mtime +30 -print",
+   "risk": "low",
+   "why": "Preview only."
+  },
+  {
+   "id": "q28",
+   "cmd": "rsync -avz --delete /src/ user@host:/dest/",
+   "risk": "high",
+   "why": "--delete removes files at the destination; try --dry-run first."
+  },
+  {
+   "id": "q29",
+   "cmd": "rsync -avzn /src/ user@host:/dest/",
+   "risk": "low",
+   "why": "-n is a dry run."
+  },
+  {
+   "id": "q30",
+   "cmd": "sudo rm -rf /var/lib/docker",
+   "risk": "critical",
+   "why": "Deletes all Docker data."
+  },
+  {
+   "id": "q31",
+   "cmd": "kubectl get events -n production",
+   "risk": "low",
+   "why": "Read-only."
+  },
+  {
+   "id": "q32",
+   "cmd": "helm rollback web 3 -n production",
+   "risk": "high",
+   "why": "Rolls back live workloads."
+  },
+  {
+   "id": "q33",
+   "cmd": "helm list -A",
+   "risk": "low",
+   "why": "Read-only."
+  },
+  {
+   "id": "q34",
+   "cmd": "mysql -e \"DELETE FROM users;\"",
+   "risk": "critical",
+   "why": "No WHERE clause deletes every row."
+  },
+  {
+   "id": "q35",
+   "cmd": "redis-cli FLUSHALL",
+   "risk": "critical",
+   "why": "Erases all keys in all databases."
+  },
+  {
+   "id": "q36",
+   "cmd": "crontab -r",
+   "risk": "high",
+   "why": "Deletes your whole crontab with no confirmation."
+  },
+  {
+   "id": "q37",
+   "cmd": "crontab -l",
+   "risk": "low",
+   "why": "Lists the crontab."
+  },
+  {
+   "id": "q38",
+   "cmd": "mv /etc/passwd /tmp/",
+   "risk": "critical",
+   "why": "Breaks logins."
+  },
+  {
+   "id": "q39",
+   "cmd": "cp file file.bak",
+   "risk": "medium",
+   "why": "Silently overwrites an existing file.bak; use cp -n or -i."
+  }
+ ]
+}
